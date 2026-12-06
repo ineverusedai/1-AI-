@@ -1,14 +1,13 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
-@font-face{font-family:S;src:url("fonts/noto-serif-kr-korean-400-normal.woff2")}
-@font-face{font-family:S;src:url("fonts/noto-serif-kr-latin-400-normal.woff2");unicode-range:U+0000-00FF}
+@font-face{font-family:SL;src:url("fonts/source-serif-4-latin-400-normal.woff2");unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:P;src:url("file:///home/user/1-ai-/common/web/fonts/PretendardVariable.woff2");font-weight:100 900}
 *{box-sizing:border-box;margin:0}
 html,body{width:1920px;height:1080px;background:#faf9f5;overflow:hidden}
 .col{position:absolute;left:260px;width:1400px;top:150px}
 .user{display:flex;justify-content:flex-end}
-.bubble{background:#efeeea;border-radius:44px;padding:30px 46px;font:500 42px/1.4 P;color:#1f1f1f;letter-spacing:-.3px;
+.bubble{background:#f0eeea;border-radius:60px;padding:34px 54px;font:400 42px/1.4 P;color:#1f1e1d;letter-spacing:-.2px;
   opacity:0;transform:translateY(16px)}
-.reply{margin-top:84px;font:400 46px/1.75 S;color:#1f1f1f;letter-spacing:-.4px}
+.reply{margin-top:90px;font:400 44px/1.72 SL,P;color:#1f1e1d;letter-spacing:-.2px}
 .reply .w{opacity:0}
 .hl{position:relative;z-index:0}
 .hl::before{content:"";position:absolute;left:-6px;top:14%;height:78%;width:calc((100% + 12px) * var(--p,0));
@@ -18,6 +17,8 @@ html,body{width:1920px;height:1080px;background:#faf9f5;overflow:hidden}
   box-shadow:0 6px 24px rgba(0,0,0,.05);padding:0 44px;display:flex;align-items:center;font:500 40px P;color:#1f1f1f}
 .input .ph{color:#a8a8a8}
 .caret{display:inline-block;width:3px;height:46px;background:#1f1f1f;margin-left:3px;vertical-align:middle}
+.model{position:absolute;right:130px;font:500 34px P;color:#73726c;display:flex;align-items:center;gap:14px}
+.chev{width:14px;height:14px;border-right:3px solid #73726c;border-bottom:3px solid #73726c;transform:translateY(-4px) rotate(45deg)}
 .send{position:absolute;right:26px;width:76px;height:76px;border-radius:22px;background:#d97757;opacity:.35}
 .send::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;border-left:5px solid #fff;border-top:5px solid #fff;transform:translate(-50%,-30%) rotate(45deg)}
 </style></head><body>
@@ -26,7 +27,7 @@ html,body{width:1920px;height:1080px;background:#faf9f5;overflow:hidden}
   <div class="dot" id="dot"></div>
   <div class="reply" id="r"></div>
 </div>
-<div class="input"><span id="in"></span><span class="caret" id="caret"></span><span class="ph" id="ph">메시지를 입력하세요</span><div class="send" id="send"></div></div>
+<div class="input"><span id="in"></span><span class="caret" id="caret"></span><span class="ph" id="ph">메시지를 입력하세요</span><div class="model">Opus 5.5<span class="chev"></span></div><div class="send" id="send"></div></div>
 <script>
 const Q = "친구야 너 정말 소리를 못 듣니?";
 const LINES = [["네, ", "HL:저는 소리를 직접 듣지 못해요."], ["제가 받아들일 수 있는 건 텍스트와 이미지(PDF 포함)이고,"], ["오디오는 입력으로 들어오지 않아요."]];
