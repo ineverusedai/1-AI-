@@ -23,9 +23,17 @@ N = len(FR); SRC = FR.shape[1]
 print("프레임", FR.shape)
 
 BIG = 976                       # 488 × 2 (점이 고르게 커지도록 정수 배)
-T_PLAY, T_SPLIT, T_PICK = 1.6, 3.0, 4.3
-F0 = int(T_PLAY * 30)           # 멈추는 프레임
-CARDS = [min(N - 1, F0 + 4 * i) for i in range(8)]   # 실제로 이어지는 프레임 8장
+LONG = (sys.argv[2] if len(sys.argv) > 2 else "12") == "12"
+if LONG:   # 12초: 멈춤 → ▶ 재생 → 사진 8장 → 한 장
+    DUR = 12.0; T_FREEZE, T_PLAY, T_SPLIT, T_PICK = 2.5, 5.5, 8.0, 9.3
+    SPLIT_DELAY, SPLIT_STAG, SPLIT_LEN = 0.4, 0.07, 1.1
+    F0 = N - 1                  # 재생이 끝난 마지막 프레임에서 멈춤
+    CARDS = [F0 - 4 * (7 - i) for i in range(8)]
+else:      # 7초: 재생 → 사진 8장 → 한 장
+    T_FREEZE, T_PLAY, T_SPLIT, T_PICK = 0.0, 1.6, 3.0, 4.3
+    SPLIT_DELAY, SPLIT_STAG, SPLIT_LEN = 0.15, 0.05, 0.7
+    F0 = int(T_PLAY * 30)
+    CARDS = [min(N - 1, F0 + 4 * i) for i in range(8)]   # 실제로 이어지는 프레임 8장
 PICK = 3
 CW, GAP = 196, 22
 ROW_X = [(W - (8 * CW + 7 * GAP)) // 2 + i * (CW + GAP) for i in range(8)]; ROW_Y = (H - CW) // 2
@@ -53,13 +61,27 @@ def card(canvas, fi, cx, cy, size, alpha=1.0, border=True):
     if border:
         ImageDraw.Draw(canvas).rectangle([x - 1, y - 1, x + size, y + size], outline=tuple(int(c * alpha + b * (1 - alpha)) for c, b in zip((70, 78, 88), BG)), width=3)
 
+def play_icon(c, dt):
+    """재생 시작 순간 가운데에 ▶ 를 잠깐 띄웠다가 사라지게 (0.9초)."""
+    if dt > 0.9: return
+    a = ease(dt / 0.15) * (1 - ease((dt - 0.45) / 0.45)); r = 90 * (1 + 0.25 * ease(dt / 0.9))
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov); cx, cy = W / 2, H / 2
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(0, 0, 0, int(150 * a)), outline=(255, 255, 255, int(230 * a)), width=5)
+    k = r * 0.42
+    d.polygon([(cx - k * 0.7, cy - k), (cx - k * 0.7, cy + k), (cx + k * 1.05, cy)], fill=(255, 255, 255, int(240 * a)))
+    c.paste(ov, (0, 0), ov)
+
 def frame(t):
     c = Image.new("RGB", (W, H), BG)
+    if t < T_FREEZE:                                   # 0) 멈춘 첫 장면: 흩어진 점
+        card(c, 0, W / 2, H / 2, BIG); return c
     if t < T_PLAY:                                     # 1) 영상 재생: 움직임 덕분에 글자가 보임
-        card(c, int(t * 30) % N, W / 2, H / 2, BIG); return c
+        card(c, min(N - 1, int((t - T_FREEZE) * 30)), W / 2, H / 2, BIG)
+        if LONG: play_icon(c, t - T_FREEZE)
+        return c
     if t < T_SPLIT:                                    # 2) 멈춤 → 사진 8장으로 쪼개져 한 줄로 펼쳐짐
         for i in reversed(range(8)):
-            u = ease((t - T_PLAY - 0.15 - i * 0.05) / 0.7)
+            u = ease((t - T_PLAY - SPLIT_DELAY - i * SPLIT_STAG) / SPLIT_LEN)
             card(c, CARDS[i], lerp(W / 2 + i * 6, ROW_X[i] + CW / 2, u), lerp(H / 2 + i * 6, ROW_Y + CW / 2, u), lerp(BIG, CW, u))
         return c
     u = ease((t - T_SPLIT) / (T_PICK - T_SPLIT))       # 3) 한 장만 뽑혀 크게
