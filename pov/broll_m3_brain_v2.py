@@ -2,7 +2,7 @@
 ① 기계음: 하늘색 줄 + 입자가 뇌로 → "?" (흔들림, 차가운 배경)
 ② 원본: 주황 소리 그림 + 뇌가 아래부터 차오름 → "!" + 빛줄기 (따뜻한 배경)
 ③ 다시 기계음: 뇌에서 주황 입자가 소리 그림으로 → 줄 사이 빈 곳이 채워짐 (카메라가 다가감)
-위쪽 ①②③ 진행 표시, 단계 전환마다 번쩍임 + 카메라 이동, 소리 크기에 맞춘 맥박.
+위쪽 ①②③ 진행 표시, 단계 전환마다 카메라 이동, 소리 크기에 맞춘 맥박.
 소리·줄·소리 그림은 실제 값(broll_m3_brain.py 와 같음). 뇌·입자 표현은 비유.
 실행: python pov/broll_m3_brain_v2.py <출력 mp4>"""
 import json, random, subprocess, sys
@@ -195,9 +195,7 @@ def frame(t):
     ecol = np.array([110, 120, 130.0]) if st == 0 else CYAN if st in (1, 3) else ORNG
     blend(img, BY, BX, EDGE * (0.8 + 0.2 * A), ecol)
     blend(img, BY, BX, SULC * 0.6, ecol * 0.85 if st != 2 else WHITE * 0.75)
-    # 번쩍임 (단계 전환)
     fl = max([1 - ease((t - tt) / 0.22) for tt in (s2[1], s3[1]) if t >= tt] + [0])
-    if fl > 0: img = img + (255 - img) * fl * 0.55
     pil = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     # 입자: ①② 소리 그림 → 뇌, ③ 뇌 → 소리 그림

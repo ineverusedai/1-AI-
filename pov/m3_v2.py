@@ -288,8 +288,7 @@ def frame(f):
     if z > 1.0001:
         w2, h2 = W / z, H / z; x0 = (W - w2) / 2; y0 = min(H - h2, (H - h2) / 2 + 20)
         im = im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w2, y0 + h2))
-    if flash > 0:
-        im = Image.blend(im, Image.new("RGB", (W, H), (255, 255, 255)), min(0.8, flash))
+    # 흰 번쩍임은 쓰지 않음 (눈부심)
     # 고정 틀 (제목·시계·테두리) + 단계 칩
     im, dr = chrome(im, f, "M3 // SINE-WAVE SPEECH", "CLEAN REF -> 4 SINE-WAVE CLIPS  22.05KHZ  4-CHOICE")
     dr.text((W - 470, 120), "ZERO-SHOT  N/A  (NO EARS)", font=F12, fill=fade(MID, ease((f - 60) / 30)))
