@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"P";src:url("file:///home/user/1-ai-/common/web/fonts/PretendardVariable.woff2") format("woff2");font-weight:100 900;font-display:block}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;display:flex;align-items:center;background:#fbfaf7;font-family:"P",sans-serif;-webkit-font-smoothing:antialiased}
+.card{width:1920px;padding-bottom:84px!important;box-shadow:none!important;border-radius:0!important;background:#fbfaf7;border-radius:18px;padding:70px 276px;
+  box-shadow:0 30px 90px rgba(0,0,0,.55)}
+.meta{font-size:26px;color:#7b7f86;font-weight:500;letter-spacing:.2px}
+.meta b{color:#b0362b;font-weight:700}
+h1{margin-top:26px;font-size:58px;line-height:1.28;font-weight:800;color:#15171a;letter-spacing:-1px}
+.en{margin-top:16px;font-size:23px;color:#8a8e95;font-style:italic;font-weight:400}
+hr{border:0;border-top:2px solid #e4e1da;margin:38px 0 34px}
+.sec{font-size:26px;font-weight:700;color:#b0362b;letter-spacing:1px}
+p{white-space:nowrap;margin-top:22px;font-size:50px;line-height:1.62;color:#22252a;font-weight:500;letter-spacing:-.4px;word-break:keep-all}
+.hl mark{background:linear-gradient(transparent 12%,#ffe94a 12%,#ffe94a 92%,transparent 92%);color:inherit;padding:0 3px;margin:0 -3px;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+mark{background-color:transparent;color:inherit;padding:0 4px;margin:0 -4px;background-image:linear-gradient(transparent 12%,#ffe94a 12%,#ffe94a 92%,transparent 92%);background-repeat:no-repeat;background-size:calc(var(--p,0)*100%) 100%}
+.a{opacity:0;will-change:transform,opacity}
+.card{transform-origin:50% 55%}
+h1 .sub{display:block;margin-top:8px;font-size:40px;font-weight:600;color:#55595f}
+strong{font-weight:800;color:#111}
+</style></head><body ><div class="card">
+<div class="meta a" id="e0"><b>arXiv:2601.08516</b> &nbsp;·&nbsp; 2026년 1월 13일 &nbsp;·&nbsp; Ziqi Ding 외 9명</div>
+<h1 class="a" id="e1">대형 언어 모델 시대, 소리 착시를 이용한 견고한 캡차<span class="sub">평가에서 발전까지</span></h1>
+<div class="en a" id="e2">Robust CAPTCHA Using Audio Illusions in the Era of Large Language Models: from Evaluation to Advances</div>
+<hr class="a" id="e3">
+<div class="sec a" id="e4">1. 서론</div>
+<p class="a" id="e5">시각장애인 포함 <mark id="m0"><strong>63명</strong>, <strong>첫 시도 성공률 100%</strong></mark></p>
+<p class="a" id="e6">시험한 <mark id="m1">AI 공격을 모두 막아, <strong>뚫린 비율 0%</strong></mark></p>
+</div><script>
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+const io=x=>x<=0?0:x>=1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
+const IN=[0.15,0.35,0.5,0.6,0.7,1.0,1.25];
+const HL=[[2.0,1.0],[3.5,0.9]];
+window.TOTAL=7.0;
+window.render=t=>{
+ IN.forEach((t0,i)=>{const e=document.getElementById('e'+i),k=ease((t-t0)/0.55);
+  e.style.opacity=k;e.style.transform=`translateY(${(1-k)*22}px)`;});
+ HL.forEach(([t0,d],i)=>document.getElementById('m'+i).style.setProperty('--p',io((t-t0)/d)));
+ const z=1+0.035*ease(t/TOTAL);document.querySelector('.card').style.transform=`scale(${z})`;
+};
+window.render(0);
+</script></body></html>
