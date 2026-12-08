@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+@font-face{font-family:SS;src:url("fonts/source-serif-4-latin-400-normal.woff2");font-weight:400}
+@font-face{font-family:SS;src:url("fonts/source-serif-4-latin-600-normal.woff2");font-weight:600}
+@font-face{font-family:SS;src:url("fonts/source-serif-4-latin-700-normal.woff2");font-weight:700}
+@font-face{font-family:P;src:url("../../common/web/fonts/PretendardVariable.woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;background:#fbfaf7;overflow:hidden;-webkit-font-smoothing:antialiased}
+.card{position:absolute;left:0;top:0;width:1920px;height:1080px;padding:0 230px;display:flex;flex-direction:column;justify-content:center;transform-origin:50% 55%}
+.meta{font:500 27px P;color:#7b7f86;letter-spacing:.2px}
+.meta b{color:#b0362b;font-weight:700}
+h1{margin-top:22px;font:700 46px/1.2 SS;color:#15171a;letter-spacing:-.3px}
+hr{border:0;border-top:2px solid #e4e1da;margin:44px 0 40px}
+.sec{font:700 26px P;color:#b0362b;letter-spacing:1.5px}
+.q{margin-top:26px;font:400 64px/1.5 SS;color:#22252a;letter-spacing:-.2px;white-space:nowrap}
+.q strong{font-weight:700;color:#111}
+mark{background-color:transparent;color:inherit;padding:0 6px;margin:0 -6px;border-radius:4px;
+  background-image:linear-gradient(transparent 14%,#ffe94a 14%,#ffe94a 90%,transparent 90%);background-repeat:no-repeat;background-size:calc(var(--p,0)*100%) 100%}
+.ko{margin-top:34px;font:500 34px/1.5 P;color:#6b7078}
+.a{opacity:0}
+</style></head><body><div class="card" id="card">
+<div class="meta a" id="e0"><b>arXiv:2603.24621</b> &nbsp;·&nbsp; March 2026 &nbsp;·&nbsp; ARC Prize Foundation</div>
+<h1 class="a" id="e1">ARC-AGI-3: A New Challenge for Frontier Agentic Intelligence</h1>
+<hr class="a" id="e2">
+<div class="sec a" id="e3">ABSTRACT</div>
+<div class="q a" id="e4">“… humans can solve <strong>100%</strong> of the environments,<br>in contrast to <mark id="m0"><strong>frontier AI systems</strong></mark> which,<br>as of March 2026, <mark id="m1"><strong>score below 1%</strong></mark>.”</div>
+<div class="ko a" id="e5">사람은 환경을 100% 풀었지만, 최신 AI는 2026년 3월 기준 1% 미만</div>
+</div>
+<script>
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,3);
+const io=x=>x<=0?0:x>=1?1:(x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2);
+const IN=[0.05,0.15,0.25,0.3,0.4,2.9];
+const HL=[[1.1,0.6],[1.9,0.7]];
+window.TOTAL=4.0;
+window.render=t=>{
+ IN.forEach((t0,i)=>{const e=document.getElementById('e'+i),k=ease((t-t0)/0.5);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*18}px)`;});
+ HL.forEach(([t0,d],i)=>document.getElementById('m'+i).style.setProperty('--p',io((t-t0)/d)));
+ document.getElementById('card').style.transform=`scale(${1+0.04*io(t/window.TOTAL)})`;
+};
+window.render(0);
+</script></body></html>
