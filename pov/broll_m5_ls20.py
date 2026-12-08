@@ -1,6 +1,6 @@
 """미션 5 자료화면 (5초, 1920×1080 60fps): "첫 번째 게임은 모양과 색을 맞춰서 정해진 횟수 안에 문까지 가는 게임."
 실제 데이터: AI의 공식 규칙 플레이 기록(ai_solutions/m5_A_official/log.jsonl) 중 LS20 3단계 43수를 공식 게임 엔진으로 다시 실행.
-3단계는 색 바꾸는 칸(20번째 수)과 모양 돌리는 칸(38·40번째 수)을 모두 지나야 하는 단계. 글자는 열쇠·문·횟수·색·모양만.
+3단계는 색 바꾸는 칸(20번째 수)과 모양 돌리는 칸(38·40번째 수)을 모두 지나야 하는 단계. 글자 없이 아이콘만(열쇠·문·모래시계·색·회전).
 실행: python pov/broll_m5_ls20.py <출력 mp4> [미리보기 초,...]"""
 import json, subprocess, sys
 from pathlib import Path
@@ -44,17 +44,35 @@ GS = 1024; CELL = GS // 64; GX = (W - GS) // 2; GY = (H - GS) // 2
 def box(r0, r1, c0, c1, pad=6): return (GX + c0 * CELL - pad, GY + r0 * CELL - pad, GX + (c1 + 1) * CELL + pad, GY + (r1 + 1) * CELL + pad)
 B_KEY = box(53, 60, 1, 10); B_DOOR = box(48, 57, 51, 61); B_BAR = box(60, 61, 13, 54, 4)
 T0, STEP = 1.0, 0.072; T_END = T0 + STEP * len(steps)
-F_LAB = font(44, 800, mono=False); F_POP = font(52, 800, mono=False); F_CHK = font(120, 800, mono=False)
 def ease(v): v = min(1.0, max(0.0, v)); return v * v * (3 - 2 * v)
 def eout(v): v = min(1.0, max(0.0, v)); return 1 - (1 - v) ** 3
 def rgba(c, a): return tuple(c) + (int(255 * max(0, min(1, a))),)
 
-def label(d, xy, text, col, a, anchor):
+def icon(d, kind, cx, cy, a, col=AMB, r=46, fill=(20, 23, 29)):
+    """원형 배지 + 단순 아이콘. kind: key / door / time / color / rotate"""
     if a <= 0: return
-    x, y = xy; tw = d.textlength(text, font=F_LAB); pw, ph = tw + 44, 70
-    x0 = x if anchor == "l" else x - pw
-    d.rounded_rectangle([x0, y - ph / 2, x0 + pw, y + ph / 2], 35, fill=rgba((20, 23, 29), 0.92 * a), outline=rgba(col, a), width=3)
-    d.text((x0 + pw / 2, y), text, font=F_LAB, fill=rgba(col, a), anchor="mm")
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=rgba(fill, 0.95 * a), outline=rgba(col, a), width=4)
+    c = rgba(col, a); s = r / 46
+    if kind == "key":
+        d.ellipse([cx - 26 * s, cy - 12 * s, cx - 2 * s, cy + 12 * s], outline=c, width=int(6 * s))
+        d.line([(cx - 2 * s, cy), (cx + 26 * s, cy)], fill=c, width=int(7 * s))
+        d.line([(cx + 16 * s, cy), (cx + 16 * s, cy + 11 * s)], fill=c, width=int(6 * s))
+        d.line([(cx + 25 * s, cy), (cx + 25 * s, cy + 14 * s)], fill=c, width=int(6 * s))
+    elif kind == "door":
+        d.rounded_rectangle([cx - 17 * s, cy - 26 * s, cx + 17 * s, cy + 26 * s], int(4 * s), outline=c, width=int(6 * s))
+        d.ellipse([cx + 4 * s, cy - 3 * s, cx + 11 * s, cy + 4 * s], fill=c)
+    elif kind == "time":
+        d.polygon([(cx - 17 * s, cy - 25 * s), (cx + 17 * s, cy - 25 * s), (cx, cy)], outline=c, width=int(5 * s))
+        d.polygon([(cx - 17 * s, cy + 25 * s), (cx + 17 * s, cy + 25 * s), (cx, cy)], fill=c)
+    elif kind == "color":
+        bb = [cx - 26 * s, cy - 26 * s, cx + 26 * s, cy + 26 * s]
+        for i, q in enumerate([(249, 60, 49), (79, 204, 48), (30, 147, 255), (255, 133, 27)]):
+            d.pieslice(bb, i * 90 - 90, i * 90, fill=rgba(q, a))
+    elif kind == "rotate":
+        bb = [cx - 24 * s, cy - 24 * s, cx + 24 * s, cy + 24 * s]
+        d.arc(bb, 40, 320, fill=c, width=int(7 * s))
+        ex, ey = cx + 24 * s * np.cos(np.radians(40)), cy + 24 * s * np.sin(np.radians(40))
+        d.polygon([(ex + 13 * s, ey - 4 * s), (ex - 9 * s, ey - 6 * s), (ex + 4 * s, ey + 13 * s)], fill=c)
 
 def frame(t):
     k = min(len(steps) - 1, int((t - T0) // STEP)) if t >= T0 else -1
@@ -67,28 +85,24 @@ def frame(t):
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     done = t >= T_END
     kd = eout((t - T_END) / 0.4)
-    # 처음: 열쇠·문·횟수 표시 (게임 중에는 옅게 유지)
-    for i, (bx, name, side) in enumerate(((B_KEY, "열쇠", "l"), (B_DOOR, "문", "r"), (B_BAR, "횟수", "r"))):
-        ka = eout((t - 0.45 - i * 0.18) / 0.35)
-        keep = 1.0 if t < T0 + 0.2 else 0.55
+    # 처음: 열쇠·문·횟수에 아이콘 (테두리는 잠깐 보였다가 사라지고, 아이콘은 옅게 남음)
+    for i, (bx, kind, side) in enumerate(((B_KEY, "key", "l"), (B_DOOR, "door", "r"), (B_BAR, "time", "r"))):
+        ka = eout((t - 0.4 - i * 0.18) / 0.35)
+        if ka <= 0: continue
         col = GRN if done and i < 2 else AMB
-        al = ka * (1.0 if done and i < 2 else keep)
-        if al <= 0: continue
-        d.rounded_rectangle(bx, 10, outline=rgba(col, al), width=5)
-        if i == 0: label(d, (GX - 24, (bx[1] + bx[3]) / 2), name, col, al, "r")
-        elif i == 1: label(d, (GX + GS + 24, (bx[1] + bx[3]) / 2), name, col, al, "l")
-        else: label(d, (GX + GS + 24, (bx[1] + bx[3]) / 2 + 8), name, col, al * (0 if done else 1), "l")
-    # 열쇠가 바뀌는 순간: 색 / 모양
+        box_a = ka * (1 - ease((t - T0 - 0.1) / 0.4)) if not (done and i < 2) else kd
+        ico_a = ka * (0.7 if (T0 + 0.3 < t and not done) else 1.0)
+        if i == 2 and done: ico_a *= 1 - kd
+        if box_a > 0: d.rounded_rectangle(bx, 10, outline=rgba(col, box_a), width=5)
+        cy = (bx[1] + bx[3]) / 2
+        icon(d, kind, GX - 70 if i == 0 else GX + GS + 70, cy if i < 2 else cy + 6, ico_a, col)
+    # 열쇠가 바뀌는 순간: 색 / 모양 아이콘
     for i, name in ev:
         te = T0 + (i + 1) * STEP; u = (t - te) / 0.75
         if 0 <= u <= 1:
-            a = min(1, u * 5) * (1 - ease((u - 0.6) / 0.4)); s = 1 + 0.25 * np.exp(-8 * u)
+            a = min(1, u * 5) * (1 - ease((u - 0.6) / 0.4)); sc = 1 + 0.3 * np.exp(-8 * u)
             d.rounded_rectangle(B_KEY, 10, outline=rgba(WHT, a), width=7)
-            fp = font(int(52 * s), 800, mono=False)
-            x, y = GX - 24, B_KEY[1] - 70
-            tw = d.textlength(name, font=fp); pw, ph = tw + 52, 82 * s
-            d.rounded_rectangle([x - pw, y - ph / 2, x, y + ph / 2], 41, fill=rgba(WHT, a))
-            d.text((x - pw / 2, y), name, font=fp, fill=rgba(BG, a), anchor="mm")
+            icon(d, "color" if name == "색" else "rotate", GX - 70, B_KEY[1] - 80, a, WHT, r=int(46 * sc))
     # 도착: 열쇠 = 문 → ✓
     if done:
         cx, cy = (B_DOOR[0] + B_DOOR[2]) / 2, B_DOOR[1] - 90
