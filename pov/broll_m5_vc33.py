@@ -1,0 +1,152 @@
+"""미션 5 자료화면: VC33(물채우기) — AI 공식 규칙 플레이 기록을 공식 게임 엔진으로 다시 실행. 글자 없음.
+  A (3초): 3단계 24수. 기둥의 색 표시 → 같은 색 점선, 부표 색 띠가 그 높이에 닿으면 선이 진해짐. "물높이에 색만 맞추면 되는 줄 알고"
+  B (7초): 7단계 49수. 칸막이(검은 벽)가 빛나고, 부표마다 가야 할 칸으로 같은 색 화살표 → 실제 플레이 → 같은 색끼리 높이 맞춤.
+     "이번에는 칸막이로 나뉜 공간까지 색깔별로 맞춰야"
+실행: python pov/broll_m5_vc33.py A|B <출력 mp4> [미리보기 초,...]"""
+import json, subprocess, sys
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / "web_static/m5/py"))
+import arcweb
+MODE, OUT = sys.argv[1], Path(sys.argv[2]); OUT.parent.mkdir(parents=True, exist_ok=True)
+W, H, FPS = 1920, 1080, 60
+BG = (11, 13, 16); AMB = (255, 196, 60)
+COLORS = ["#FFFFFF", "#CCCCCC", "#999999", "#666666", "#333333", "#000000", "#E53AA3", "#FF7BCC",
+          "#F93C31", "#1E93FF", "#88D8F1", "#FFDC00", "#FF851B", "#921231", "#4FCC30", "#A356D6"]
+PAL = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in COLORS], np.uint8)
+BUOYC = (11, 14, 15)                                                  # 노랑·초록·보라
+
+# ---------- 실제 기록 다시 실행 ----------
+LV = 2 if MODE == "A" else 6
+log = [json.loads(l) for l in (ROOT / "ai_solutions/m5_A_official/log.jsonl").read_text().splitlines() if l.strip()]
+arcweb.load("vc33", "Vc33", (ROOT / "web_static/m5/games/vc33.py").read_text())
+m, fr = arcweb.step("vc33", 0); m = json.loads(m); cur = np.frombuffer(fr, np.uint8).reshape(m["n"], 64, 64)[-1].copy()
+lv = 0; start = None; steps = []
+for e in log:
+    if e["kind"] != "act" or e["game"] != 2: continue
+    m, fr = arcweb.step("vc33", e["action"], e.get("x", -1), e.get("y", -1)); m = json.loads(m)
+    allf = np.frombuffer(fr, np.uint8).reshape(m["n"], 64, 64).copy() if m["n"] else cur[None]
+    if lv == LV: steps.append(allf if m["levels"] == lv else allf[:1])   # 통과한 수: 다음 단계로 넘어가기 전 모습만
+    cur = allf[-1]
+    if m["levels"] > lv:
+        if lv == LV: break
+        lv = m["levels"]; start = cur.copy()
+print("단계", LV + 1, "행동", len(steps), "애니메이션 프레임", sum(len(s) for s in steps))
+
+def find(f):
+    """색별 (표시 = 2칸 폭, 부표 띠 = 3칸 폭) 위치: {색: (표시 (행, 열0, 열1), 부표 (행, 열0, 열1))}"""
+    out = {}
+    for col in BUOYC:
+        ys, xs = np.nonzero(f == col)
+        rows = {}
+        for y, x in zip(ys.tolist(), xs.tolist()): rows.setdefault(y, []).append(x)
+        mk = bu = None
+        for y, xx in rows.items():
+            xx = sorted(xx); runs = []; s = xx[0]; p = xx[0]
+            for x in xx[1:] + [None]:
+                if x is None or x != p + 1: runs.append((s, p)); s = x
+                if x is not None: p = x
+            for a, b in runs:
+                if b - a + 1 == 2: mk = (y, a, b)
+                elif b - a + 1 >= 3: bu = (y, a, b)
+        if mk or bu: out[col] = (mk, bu)
+    return out
+
+# ---------- 시간표 ----------
+if MODE == "A":
+    TOTAL = 3.0; T0, T1 = 0.35, 2.35
+else:
+    TOTAL = 7.0; T0, T1 = 2.6, 6.1
+anim = sum(len(s) - 1 for s in steps)                                  # 애니메이션 프레임은 1프레임씩
+per = max(1, int(round(((T1 - T0) * FPS - anim) / len(steps))))
+TL = []                                                               # 화면 프레임마다 보여 줄 게임 프레임
+for s in steps:
+    TL += [s[0]] * per if len(s) == 1 else [s[0]] * per + list(s[1:])
+T1 = T0 + len(TL) / FPS
+END = TL[-1]; FIN = find(END); ST = find(start)
+print("재생", round(T1 - T0, 2), "초, 수당", per, "프레임")
+
+CELL = 20; GS = 64 * CELL; OFF, NV = 5, 54                          # 게임 칸 5~58만 보여 줌 (54칸 × 20px = 1080)
+VX = (W - NV * CELL) // 2; GX = VX - OFF * CELL; GY = -OFF * CELL
+VIEW = (OFF * CELL, OFF * CELL, (OFF + NV) * CELL, (OFF + NV) * CELL)
+def P(r, c): return GX + c * CELL, GY + r * CELL
+def ease(v): v = min(1.0, max(0.0, v)); return v * v * (3 - 2 * v)
+def eout(v): v = min(1.0, max(0.0, v)); return 1 - (1 - v) ** 3
+def rgba(c, a): return tuple(int(v) for v in c) + (int(255 * max(0, min(1, a))),)
+RGB = {c: tuple(int(v) for v in PAL[c]) for c in BUOYC}
+WALL = (start == 5); WALL[:4] = False
+WMASK = Image.fromarray((WALL * 255).astype(np.uint8)).resize((GS, GS), Image.NEAREST)
+WGLOW = WMASK.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(8))
+
+def dashed(d, x0, x1, y, col, a, w=4, dash=16, gap=10):
+    x = x0
+    while x < x1:
+        d.line([(x, y), (min(x + dash, x1), y)], fill=rgba(col, a), width=w); x += dash + gap
+
+def guides(d, f, a):
+    """색 표시 → (끝 장면의) 같은 색 부표 자리까지 점선. 현재 부표가 그 높이에 있으면 진한 실선."""
+    now = find(f)
+    for col, (mk, bu) in FIN.items():
+        if not mk or not bu: continue
+        y = GY + mk[0] * CELL + CELL / 2
+        xa = GX + (mk[2] + 1) * CELL if bu[1] > mk[2] else GX + bu[2] * CELL + CELL
+        xb = GX + bu[1] * CELL if bu[1] > mk[2] else GX + mk[1] * CELL
+        cb = now.get(col, (None, None))[1]
+        hit = cb is not None and cb[0] == mk[0] and min(abs(cb[1] - bu[1]), abs(cb[1] - mk[1])) < 20
+        if hit:
+            d.line([(xa, y), (xb, y)], fill=rgba(RGB[col], a), width=7)
+        else:
+            dashed(d, xa, xb, y, RGB[col], 0.75 * a)
+
+def arrow(d, p0, p1, col, k, a):
+    """p0 → p1 곡선 화살표 (k: 그려진 비율)"""
+    (x0, y0), (x1, y1) = p0, p1
+    mx, my = (x0 + x1) / 2, (y0 + y1) / 2; dx, dy = x1 - x0, y1 - y0
+    cx, cy = mx - dy * 0.15, my + dx * 0.15
+    n = 40; pts = []
+    for i in range(int(n * k) + 1):
+        u = i / n; pts.append(((1 - u) ** 2 * x0 + 2 * (1 - u) * u * cx + u * u * x1, (1 - u) ** 2 * y0 + 2 * (1 - u) * u * cy + u * u * y1))
+    if len(pts) < 2: return
+    d.line(pts, fill=rgba((11, 13, 16), 0.7 * a), width=16, joint="curve")
+    d.line(pts, fill=rgba(col, a), width=9, joint="curve")
+    (ax, ay), (bx, by) = pts[-2], pts[-1]; ang = np.arctan2(by - ay, bx - ax)
+    s = 30
+    tri = [(bx + s * np.cos(ang), by + s * np.sin(ang)), (bx + s * 0.8 * np.cos(ang + 2.4), by + s * 0.8 * np.sin(ang + 2.4)),
+           (bx + s * 0.8 * np.cos(ang - 2.4), by + s * 0.8 * np.sin(ang - 2.4))]
+    d.polygon(tri, fill=rgba(col, a), outline=rgba((11, 13, 16), 0.7 * a))
+
+def frame(t):
+    fi = int((t - T0) * FPS)
+    f = start if fi < 0 else TL[min(fi, len(TL) - 1)]
+    c = Image.new("RGB", (W, H), BG)
+    c.paste(Image.fromarray(PAL[f]).resize((GS, GS), Image.NEAREST).crop(VIEW), (VX, 0))
+    if MODE == "B":                                                    # 칸막이 빛남 (0.4~2.4초, 이후 옅게)
+        kw = eout((t - 0.35) / 0.5) * (1 - ease((t - 2.0) / 0.6))
+        if kw > 0:
+            glow = Image.new("RGB", (NV * CELL, NV * CELL), AMB)
+            c.paste(glow, (VX, 0), WGLOW.crop(VIEW).point(lambda v: int(v * 0.35 * kw)))
+            c.paste(glow, (VX, 0), WMASK.crop(VIEW).point(lambda v: int(v * 0.7 * kw)))
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
+    ga = eout((t - (0.15 if MODE == "A" else 2.3)) / 0.35)
+    if ga > 0: guides(d, f, ga)
+    if MODE == "B":                                                    # 가야 할 칸으로 화살표 (1.0~2.6초, 재생 시작하면 사라짐)
+        for i, col in enumerate(BUOYC):
+            if col not in ST or col not in FIN or not ST[col][1] or not FIN[col][1]: continue
+            (r0, a0, b0), (r1, a1, b1) = ST[col][1], FIN[col][1]
+            p0 = (GX + (a0 + b0 + 1) / 2 * CELL, GY + r0 * CELL - 30); p1 = (GX + (a1 + b1 + 1) / 2 * CELL, GY + r1 * CELL - 30)
+            k = eout((t - 1.0 - i * 0.2) / 0.6); a = 1 - ease((t - T0 - 0.1) / 0.4)
+            if k > 0 and a > 0: arrow(d, p0, p1, RGB[col], k, a)
+    c = Image.alpha_composite(c.convert("RGBA"), ov).convert("RGB")
+    a = min(ease(t / 0.2), 1 - ease((t - (TOTAL - 0.2)) / 0.2))
+    if a < 1: c = Image.blend(Image.new("RGB", (W, H), BG), c, max(0, a))
+    return c
+
+if len(sys.argv) > 3:
+    for ts in sys.argv[3].split(","): frame(float(ts)).save(f"{OUT.with_suffix('')}_{ts}.png")
+    sys.exit()
+p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                      "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(OUT)], stdin=subprocess.PIPE)
+for fi in range(int(TOTAL * FPS)):
+    p.stdin.write(frame(fi / FPS).tobytes())
+p.stdin.close(); p.wait(); print("완료", OUT)
