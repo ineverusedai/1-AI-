@@ -1,5 +1,5 @@
 """미션 5 자료화면: VC33(물채우기) — AI 공식 규칙 플레이 기록을 공식 게임 엔진으로 다시 실행. 글자 없음.
-  A (3초): 3단계 24수. 기둥의 색 표시 → 같은 색 점선, 부표 색 띠가 그 높이에 닿으면 선이 진해짐. "물높이에 색만 맞추면 되는 줄 알고"
+  A (3초): 3단계 24수. 기둥의 색 표시 → 같은 색 형광 점선(주변은 어둡게), 부표 색 띠가 그 높이에 닿으면 굵은 형광 실선. "물높이에 색만 맞추면 되는 줄 알고"
   B (7초): 7단계 49수. 칸막이(검은 벽)가 빛나고, 부표마다 가야 할 칸으로 같은 색 화살표 → 실제 플레이 → 같은 색끼리 높이 맞춤.
      "이번에는 칸막이로 나뉜 공간까지 색깔별로 맞춰야"
 실행: python pov/broll_m5_vc33.py A|B <출력 mp4> [미리보기 초,...]"""
@@ -79,25 +79,57 @@ WALL = (start == 5); WALL[:4] = False
 WMASK = Image.fromarray((WALL * 255).astype(np.uint8)).resize((GS, GS), Image.NEAREST)
 WGLOW = WMASK.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(8))
 
-def dashed(d, x0, x1, y, col, a, w=4, dash=16, gap=10):
-    x = x0
-    while x < x1:
-        d.line([(x, y), (min(x + dash, x1), y)], fill=rgba(col, a), width=w); x += dash + gap
-
-def guides(d, f, a):
-    """색 표시 → (끝 장면의) 같은 색 부표 자리까지 점선. 현재 부표가 그 높이에 있으면 진한 실선."""
-    now = find(f)
+def segs(f):
+    """색 표시 → (끝 장면의) 같은 색 부표 자리까지의 높이 선. [(x0, x1, y, 색, 맞음)] 과 지금 부표 띠 위치"""
+    now = find(f); out = []; buoys = []
     for col, (mk, bu) in FIN.items():
         if not mk or not bu: continue
         y = GY + mk[0] * CELL + CELL / 2
-        xa = GX + (mk[2] + 1) * CELL if bu[1] > mk[2] else GX + bu[2] * CELL + CELL
-        xb = GX + bu[1] * CELL if bu[1] > mk[2] else GX + mk[1] * CELL
+        if bu[1] > mk[2]: xa, xb = GX + (mk[2] + 1) * CELL, GX + (bu[2] + 1) * CELL
+        else: xa, xb = GX + bu[1] * CELL, GX + mk[1] * CELL
         cb = now.get(col, (None, None))[1]
-        hit = cb is not None and cb[0] == mk[0] and min(abs(cb[1] - bu[1]), abs(cb[1] - mk[1])) < 20
+        hit = cb is not None and cb[0] == mk[0] and abs(cb[1] - bu[1]) <= 1
+        out.append((xa, xb, y, col, hit))
+        if cb: buoys.append(cb)
+    return out, buoys
+
+def spotlight(c, sg, buoys, a):
+    """색 표시·부표 자체만 밝게 남기는 마스크 (물 배경은 어둡게 둔다)"""
+    m = Image.new("L", (W, H), 0); d = ImageDraw.Draw(m)
+    for col, (mk, bu) in FIN.items():
+        if mk: d.rectangle([GX + mk[1] * CELL - 4, GY + mk[0] * CELL - 4, GX + (mk[2] + 1) * CELL + 4, GY + (mk[0] + 1) * CELL + 4], fill=255)
+    for r, c0, c1 in buoys:
+        x0, y0 = GX + c0 * CELL, GY + r * CELL
+        d.rectangle([x0 - 4, y0 - 2 * CELL - 4, x0 + (c1 - c0 + 1) * CELL + 4, y0 + 3 * CELL + 4], fill=255)
+    m = np.asarray(m.filter(ImageFilter.GaussianBlur(3)), np.float32)
+    px = np.asarray(c.convert("RGB")).astype(np.int16)
+    lit = (px.max(axis=2) - px.min(axis=2) > 60) | (px.max(axis=2) < 80)   # 색 띠·부표 몸통만 (회색 물/배경 제외)
+    return Image.fromarray((m * lit * a).astype(np.uint8))
+
+def neon(c, sg, a, t):
+    """형광 높이 선 (빛은 더하기 합성): 안 맞으면 점선, 맞으면 굵은 실선 + 더 밝은 빛"""
+    gl = Image.new("RGB", (W, H), 0); g = ImageDraw.Draw(gl)
+    wide = Image.new("RGB", (W, H), 0); w2 = ImageDraw.Draw(wide)
+    core = Image.new("RGBA", (W, H), (0, 0, 0, 0)); k = ImageDraw.Draw(core)
+    for xa, xb, y, col, hit in sg:
+        rc = RGB[col]; lc = tuple(int(v + (255 - v) * 0.55) for v in rc)
         if hit:
-            d.line([(xa, y), (xb, y)], fill=rgba(RGB[col], a), width=7)
+            w2.line([(xa - 10, y), (xb + 10, y)], fill=rc, width=70)
+            g.line([(xa, y), (xb, y)], fill=rc, width=28)
+            k.line([(xa, y), (xb, y)], fill=rgba(lc, a), width=12)
         else:
-            dashed(d, xa, xb, y, RGB[col], 0.75 * a)
+            w2.line([(xa, y), (xb, y)], fill=tuple(int(v * 0.6) for v in rc), width=50)
+            x = xa
+            while x < xb:
+                x2 = min(x + 28, xb)
+                g.line([(x, y), (x2, y)], fill=rc, width=20)
+                k.line([(x, y), (x2, y)], fill=rgba(lc, a), width=8)
+                x += 44
+    glow = (np.asarray(wide.filter(ImageFilter.GaussianBlur(26)), np.float32) * 0.9
+            + np.asarray(gl.filter(ImageFilter.GaussianBlur(8)), np.float32) * 1.2)
+    out = np.asarray(c.convert("RGB"), np.float32) + glow * a
+    c = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
+    return Image.alpha_composite(c, core).convert("RGB")
 
 def arrow(d, p0, p1, col, k, a):
     """p0 → p1 곡선 화살표 (k: 그려진 비율)"""
@@ -127,9 +159,13 @@ def frame(t):
             glow = Image.new("RGB", (NV * CELL, NV * CELL), AMB)
             c.paste(glow, (VX, 0), WGLOW.crop(VIEW).point(lambda v: int(v * 0.35 * kw)))
             c.paste(glow, (VX, 0), WMASK.crop(VIEW).point(lambda v: int(v * 0.7 * kw)))
-    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     ga = eout((t - (0.15 if MODE == "A" else 2.3)) / 0.35)
-    if ga > 0: guides(d, f, ga)
+    if ga > 0:                                                        # 주변을 어둡게, 높이 선은 형광빛
+        sg, buoys = segs(f)
+        dark = Image.eval(c, lambda v: int(v * 0.28))
+        c = Image.composite(c, dark, Image.eval(spotlight(c, sg, buoys, 1.0), lambda v: int(255 - (255 - v) * ga)))
+        c = neon(c, sg, ga, t)
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     if MODE == "B":                                                    # 가야 할 칸으로 화살표 (1.0~2.6초, 재생 시작하면 사라짐)
         for i, col in enumerate(BUOYC):
             if col not in ST or col not in FIN or not ST[col][1] or not FIN[col][1]: continue
