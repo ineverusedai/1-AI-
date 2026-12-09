@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --red: #d23b2f; }
+  .card { position: absolute; top: 250px; width: 300px; }
+  .img { width: 300px; height: 188px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 26px rgba(20, 22, 30, .15); position: relative; }
+  .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .chip { position: absolute; top: -58px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 19px; font-weight: 600;
+          color: #5d626b; background: #e8e6e0; border-radius: 999px; padding: 7px 16px; letter-spacing: .01em; }
+  .nm { margin-top: 16px; text-align: center; font-size: 26px; font-weight: 700; }
+  .stamp { position: absolute; right: -14px; top: -14px; padding: 4px 16px 6px; border: 4px solid var(--red); border-radius: 10px; color: var(--red);
+           font-size: 34px; font-weight: 900; background: rgba(255, 255, 255, .92); transform: rotate(-9deg); opacity: 0; }
+  #axis { position: absolute; left: 154px; top: 760px; width: 1612px; height: 20px; border-radius: 10px; background: #e3e1da; }
+  .sg { position: absolute; top: 0; height: 20px; background: var(--red); }
+  .tk { position: absolute; top: 800px; font-size: 21px; color: var(--mute); font-weight: 600; transform: translateX(-50%); white-space: nowrap; }
+  #tot { position: absolute; top: 650px; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  #tot b { font-size: 54px; font-weight: 800; color: var(--red); }
+  #tot:after { content: ""; position: absolute; left: 50%; top: 76px; height: 30px; border-left: 3px solid var(--red); }
+  #brk { position: absolute; left: 154px; top: 540px; width: 1612px; text-align: center; font-size: 24px; font-weight: 600; color: var(--mute); }
+  #brk:before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; border: 2px solid #c9c6bd; border-top: none; border-radius: 0 0 8px 8px; }
+</style></head>
+<body><div id="stage"><div id="cam">
+  <div id="cards"></div>
+  <div id="brk">논문 방식을 단순화한 버전</div>
+  <div id="axis"></div>
+  <div id="ticks"></div>
+  <div id="tot"><b class="num">약 8시간 30분</b></div>
+</div><div id="fade"></div></div>
+<script src="common.js"></script>
+<script>
+window.TOTAL = 12;
+// 미션별 출처와 '뚫릴 때까지' 걸린 시간(분): 1~4 = 전용 봇 준비 시간, 5 = AI 공식 플레이 시간
+const M = [["m1_rect.png", "글자", "lepture/captcha", 224], ["m2_rect.png", "착시 그림", "arXiv 2502.05461", 120],
+           ["m3_rect.png", "착시 소리", "arXiv 2601.08516", 37], ["m4_rect.png", "움직임", "MVCAP · ACM MM 2026", 85],
+           ["m5_rect.png", "퍼즐 게임", "ARC-AGI-3 · ARC Prize", 46]];
+const X0 = 154, AW = 1612, DAY = 1440, PX = AW / DAY;
+const cards = [], sgs = []; let acc = 0;
+M.forEach(([img, nm, src, min], i) => {
+  const c = document.createElement("div"); c.className = "card"; c.style.left = X0 + i * 328 + "px";
+  c.innerHTML = `<div class="chip">${src}</div><div class="img"><img src="../../results/examples/${img}"><\/div><div class="stamp">뚫림</div><div class="nm">${nm}</div>`;
+  $("#cards").appendChild(c); cards.push(c);
+  const s = document.createElement("div"); s.className = "sg"; s.style.left = acc * PX + "px";
+  s.style.opacity = [1, 0.82, 1, 0.82, 1][i]; $("#axis").appendChild(s); sgs.push([acc, min, s]); acc += min;
+});
+const SUM = acc;   // 512분
+[[0, "0"], [360, "6시간"], [720, "12시간"], [1080, "18시간"], [1440, "24시간"]].forEach(([m, l]) => {
+  const d = document.createElement("div"); d.className = "tk"; d.style.left = X0 + m * PX + "px"; d.textContent = l; if (m === 1440) { d.style.color = "var(--ink)"; d.style.fontSize = "28px"; d.style.fontWeight = 800; d.style.top = "796px"; } $("#ticks").appendChild(d);
+});
+$("#tot").style.left = X0 + SUM * PX + "px";
+window.render = (t) => {
+  $("#fade").style.opacity = 1 - ease(t / 0.25);
+  cards.forEach((c, i) => { rise(c, t, 0.15 + i * 0.12);
+    const ch = c.querySelector(".chip"), k = eout(seg(t, 1.1 + i * 0.16, 0.4)); ch.style.opacity = k; ch.style.transform = `translateX(-50%) translateY(${(1 - k) * 10}px)`; });
+  rise($("#brk"), t, 2.4, 0.5, 10);
+  const ax = eout(seg(t, 4.3, 0.5)); $("#axis").style.opacity = ax; $("#ticks").style.opacity = ax;
+  // 24시간 막대: 미션 순서대로 채워짐 (5.0~9.0초, 시간에 비례)
+  const m = SUM * seg(t, 5.0, 4.0);
+  sgs.forEach(([a, n, s], i) => {
+    s.style.width = Math.max(0, Math.min(n, m - a)) * PX + "px";
+    const st = cards[i].querySelector(".stamp"), u = seg(t, 5.0 + 4.0 * (a + n) / SUM, 0.28);
+    st.style.opacity = ease(u * 1.6); st.style.transform = `rotate(-9deg) scale(${1.35 - 0.35 * eout(u)})`;
+  });
+  rise($("#tot"), t, 9.2, 0.5, 12); $("#tot").style.transform += " translateX(-50%)";
+  camera($("#cam"), t, [[0, 1, 960, 540], [4.4, 1, 960, 540], [5.2, 1, 960, 560], [9.0, 1.02, 960, 570], [10.4, 1.09, 960, 600], [12, 1.1, 960, 602]]);
+};
+render(0);
+</script></body></html>

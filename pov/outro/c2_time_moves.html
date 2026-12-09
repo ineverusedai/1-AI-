@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  .hd { position: absolute; top: 200px; font-size: 56px; font-weight: 800; letter-spacing: -0.02em; }
+  .row { position: absolute; left: 0; width: 1920px; height: 220px; }
+  .rl { position: absolute; left: 810px; width: 300px; top: 62px; text-align: center; font-size: 34px; font-weight: 700; color: var(--ink); }
+  .v { position: absolute; top: 20px; font-size: 96px; font-weight: 800; line-height: 1; }
+  .v.l { right: 1130px; text-align: right; } .v.r { left: 1130px; }
+  .sub { position: absolute; top: 128px; font-size: 22px; color: var(--mute); font-weight: 500; }
+  .sub.l { right: 1130px; } .sub.r { left: 1130px; }
+  .b { position: absolute; top: 176px; height: 24px; border-radius: 12px; background: #d9d6ce; }
+  .b.l { right: 1130px; } .b.r { left: 1130px; }
+  .hi { position: absolute; height: 78px; background: #ffe38a; border-radius: 6px; transform-origin: left center; transform: scaleX(0); }
+  .ck { position: absolute; top: 40px; width: 52px; height: 52px; border-radius: 26px; opacity: 0; }
+  .ck svg { width: 52px; height: 52px; }
+</style></head>
+<body><div id="stage"><div id="cam">
+  <div class="hd" id="hh" style="right:1130px;color:var(--human)">사람</div>
+  <div class="hd" id="ha" style="left:1130px;color:var(--ai)">AI</div>
+  <div class="row" id="r1" style="top:350px">
+    <div class="rl">걸린 시간</div>
+    <div class="v l num" id="v1l">0:00</div><div class="v r num" id="v1r">0:00</div>
+    <div class="sub l">내 기록</div>
+    <div class="b l" id="b1l"></div><div class="b r" id="b1r"></div>
+    <div class="ck" id="c1" style="background:var(--human)"><svg viewBox="0 0 52 52"><path d="M15 27 l8 8 l15 -17" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="row" id="r2" style="top:650px">
+    <div class="rl">움직인 횟수</div>
+    <div class="hi" id="hl" style="left:1116px;top:30px"></div>
+    <div class="v l num" id="v2l">0</div><div class="v r num" id="v2r">0</div>
+    <div class="sub l">처음 해 본 사람 · 공식 기록</div>
+    <div class="b l" id="b2l"></div><div class="b r" id="b2r"></div>
+    <div class="ck" id="c2" style="background:var(--ai)"><svg viewBox="0 0 52 52"><path d="M15 27 l8 8 l15 -17" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+</div><div id="fade"></div></div>
+<script src="common.js"></script>
+<script>
+window.TOTAL = 10;
+const MAXL = 560;
+const T_ME = 20 * 60 + 14, T_AI = 45 * 60 + 41;          // 내 기록 20:14, AI 45:41
+const M_HU = 1431, M_AI = 721;                             // 공식 사람 기준 합, AI 행동 수
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function row(t, t0, a, b, maxv, f, L, R, BL, BR, win, CK) {
+  const u = einout(seg(t, t0, 1.4));
+  L.textContent = f(a * u); R.textContent = f(b * u);
+  BL.style.width = MAXL * a / maxv * u + "px"; BR.style.width = MAXL * b / maxv * u + "px";
+  const w = ease(seg(t, t0 + 1.5, 0.4));
+  const [WV, WB, LV, LB, col] = win === "L" ? [L, BL, R, BR, "--human"] : [R, BR, L, BL, "--ai"];
+  const ink = [23, 25, 30], mute = [160, 164, 172];
+  const g = ink.map((v, i) => Math.round(v + (mute[i] - v) * w));
+  WV.style.color = w > 0 ? `color-mix(in srgb, var(${col}) ${w * 100}%, rgb(23,25,30))` : "rgb(23,25,30)";
+  LV.style.color = `rgb(${g})`;
+  WB.style.background = `color-mix(in srgb, var(${col}) ${w * 100}%, #d9d6ce)`; LB.style.background = "#d9d6ce";
+  const c = eout(seg(t, t0 + 1.55, 0.35)); CK.style.opacity = c; CK.style.transform = `scale(${0.7 + 0.3 * c})`;
+}
+window.render = (t) => {
+  $("#fade").style.opacity = 1 - ease(t / 0.25);
+  rise($("#hh"), t, 0.05); rise($("#ha"), t, 0.15);
+  rise($("#r1"), t, 0.3); rise($("#r2"), t, 2.3);
+  row(t, 0.55, T_ME, T_AI, T_AI, mmss, $("#v1l"), $("#v1r"), $("#b1l"), $("#b1r"), "L", $("#c1"));
+  row(t, 2.55, M_HU, M_AI, M_HU, fmt, $("#v2l"), $("#v2r"), $("#b2l"), $("#b2r"), "R", $("#c2"));
+  $("#c1").style.left = 790 - $("#v1l").offsetWidth - 76 + "px"; $("#c2").style.left = 1130 + $("#v2r").offsetWidth + 34 + "px";
+  // "AI는 느렸지만" → AI 시간 살짝 강조, "헛손질은 적었다" → 721 형광펜
+  const p1 = Math.sin(Math.PI * seg(t, 5.3, 0.7));
+  $("#v1r").style.transform = `scale(${1 + 0.06 * p1})`; $("#v1r").style.transformOrigin = "left center";
+  const hw = $("#v2r").offsetWidth + 28; $("#hl").style.width = hw + "px";
+  $("#hl").style.transform = `scaleX(${einout(seg(t, 7.2, 0.6))})`;
+  camera($("#cam"), t, [[0, 1, 960, 540], [4.4, 1, 960, 540], [5.4, 1.28, 1280, 610], [6.6, 1.3, 1290, 650], [7.4, 1.4, 1290, 640], [10, 1.44, 1290, 644]]);
+};
+render(0);
+</script></body></html>

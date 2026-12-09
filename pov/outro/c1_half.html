@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  #thumbs { position: absolute; top: 200px; left: 0; width: 1920px; display: flex; justify-content: center; gap: 40px; }
+  .th { text-align: center; }
+  .th img { width: 200px; height: 200px; image-rendering: pixelated; border-radius: 14px; display: block;
+            box-shadow: 0 10px 28px rgba(20, 22, 30, .14); }
+  .th div { margin-top: 14px; font-size: 22px; font-weight: 600; color: var(--mute); letter-spacing: .06em; }
+  .row { position: absolute; left: 0; width: 1920px; height: 64px; }
+  .lab { position: absolute; right: 1570px; top: 50%; transform: translateY(-50%); text-align: right; white-space: nowrap; }
+  .lab b { display: block; font-size: 46px; font-weight: 800; letter-spacing: -0.02em; }
+  .lab span { display: block; font-size: 20px; color: var(--mute); margin-top: 4px; font-weight: 500; }
+  .bar { position: absolute; left: 380px; top: 0; height: 64px; }
+  .sg { position: absolute; top: 0; height: 64px; border-radius: 6px; }
+  .val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 66px; font-weight: 800; white-space: nowrap; }
+  .val i { font-style: normal; position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+  #half { position: absolute; left: 0; width: 0; border-left: 4px dashed var(--ink); opacity: 0; }
+  #track1, #track2 { position: absolute; left: 380px; width: 1180px; height: 64px; border-radius: 8px; background: #e7e5df; }
+</style></head>
+<body><div id="stage"><div id="cam">
+  <div id="thumbs">
+    <div class="th"><img src="assets/ls20.png"><div>LS20</div></div>
+    <div class="th"><img src="assets/ft09.png"><div>FT09</div></div>
+    <div class="th"><img src="assets/vc33.png"><div>VC33</div></div>
+  </div>
+  <div id="track1" style="top:610px"></div><div id="track2" style="top:790px"></div>
+  <div class="row" id="rh" style="top:610px">
+    <div class="lab"><b>사람</b><span>공식 기록</span></div>
+    <div class="bar" id="bh"></div>
+    <div class="val num" id="vh" style="color:var(--human)"><i id="vh1"></i></div>
+  </div>
+  <div class="row" id="ra" style="top:790px">
+    <div class="lab"><b>AI</b><span>&nbsp;</span></div>
+    <div class="bar" id="ba"></div>
+    <div class="val num" id="va" style="color:var(--ai)"><i id="va1"></i><i id="va2" style="font-size:120px">½</i></div>
+  </div>
+  <div id="dim" style="position:absolute;top:610px;height:64px;background:var(--bg);opacity:0"></div>
+  <div id="half"></div>
+</div><div id="fade"></div></div>
+<script src="common.js"></script>
+<script>
+window.TOTAL = 11;
+const HUM = [776, 208, 447], AI = [428, 75, 218];   // 게임별 합 (LS20·FT09·VC33) = 단계별 공식 사람 기준 / AI 행동 수의 합
+const GAME = (i) => i;
+const SH = HUM.reduce((a, b) => a + b), SA = AI.reduce((a, b) => a + b);   // 1431, 721
+const X0 = 380, BW = 1180, PX = BW / SH;
+function build(el, arr, col) {
+  let acc = 0; const out = [];
+  arr.forEach((n, i) => {
+    const d = document.createElement("div"); d.className = "sg";
+    d.style.left = acc * PX + "px"; d.style.background = col; d.style.opacity = [1, 0.8, 0.9][GAME(i)];
+    el.appendChild(d); out.push([acc, n, d]); acc += n;
+  });
+  return out;
+}
+const SGH = build($("#bh"), HUM, "var(--human)"), SGA = build($("#ba"), AI, "var(--ai)");
+function fill(sgs, v) { for (const [a, n, d] of sgs) d.style.width = Math.max(0, Math.min(n, v - a) * PX - 3) + "px"; }
+const XH = X0 + SA * PX;   // AI 끝 = 사람 막대의 절반 지점
+window.render = (t) => {
+  $("#fade").style.opacity = 1 - ease(t / 0.25);
+  document.querySelectorAll(".th").forEach((e, i) => rise(e, t, 0.1 + i * 0.12));
+  rise($("#rh"), t, 0.7); rise($("#ra"), t, 0.85);
+  $("#track1").style.opacity = $("#track2").style.opacity = eout(seg(t, 0.7, 0.45));
+  // 같은 속도로 한 칸씩: AI는 721에서 먼저 멈춤
+  const m = SH * einout(seg(t, 1.3, 3.6)), h = m, a = Math.min(SA, m);
+  fill(SGH, h); fill(SGA, a);
+  $("#vh").style.left = X0 + h * PX + 28 + "px"; $("#va").style.left = X0 + a * PX + 28 + "px";
+  $("#vh1").textContent = fmt(h); $("#va1").textContent = fmt(a);
+  // 절반 표시: 점선 + 사람 막대 뒷부분 흐리게 + 721 → ½
+  const k = eout(seg(t, 5.2, 0.7));
+  const hl = $("#half"); hl.style.left = XH - 2 + "px"; hl.style.top = 570 + "px";
+  hl.style.height = 324 * k + "px"; hl.style.opacity = k;
+  const dm = $("#dim"); dm.style.left = XH + 2 + "px"; dm.style.width = X0 + BW - XH + "px"; dm.style.opacity = 0.62 * eout(seg(t, 5.6, 0.6));
+  const s = ease(seg(t, 6.3, 0.6));
+  $("#va1").style.opacity = 1 - s; $("#va2").style.opacity = s;
+  $("#va2").style.transform = `translateY(-50%) scale(${0.85 + 0.15 * s})`; $("#va1").style.transform = `translateY(-50%) scale(${1 - 0.15 * s})`;
+  camera($("#cam"), t, [[0, 1, 960, 540], [5.0, 1, 960, 540], [6.8, 1.15, 1020, 740], [11, 1.19, 1020, 744]]);
+};
+render(0);
+</script></body></html>

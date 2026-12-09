@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  html, body, #stage { background: #ffffff; }
+  #fade { background: #ffffff; }
+  #bar { position: absolute; left: 530px; width: 860px; height: 66px; border-radius: 33px; background: #fff; border: 1.5px solid #dcdde1;
+         box-shadow: 0 2px 10px rgba(30, 35, 45, .08); display: flex; align-items: center; padding-left: 62px; font-size: 27px; font-weight: 500; transform-origin: center center; }
+  #bar svg { position: absolute; left: 22px; top: 19px; width: 28px; height: 28px; }
+  #caret { display: inline-block; width: 2px; height: 32px; background: #222; margin-left: 2px; vertical-align: middle; }
+  #tabs { position: absolute; left: 300px; top: 150px; display: flex; gap: 38px; font-size: 22px; color: #6a6e76; font-weight: 500; }
+  #tabs .on { color: var(--ink); font-weight: 700; position: relative; }
+  #tabs .on:after { content: ""; position: absolute; left: 0; right: 0; bottom: -14px; height: 3px; background: var(--ink); border-radius: 2px; }
+  #rule { position: absolute; left: 0; right: 0; top: 200px; border-top: 1px solid #ebebee; }
+  .res { position: absolute; left: 300px; width: 1180px; }
+  .src { font-size: 19px; color: #4b4f57; font-weight: 600; }
+  .src span { color: #8b9099; font-weight: 500; }
+  .ttl { margin-top: 6px; font-size: 29px; color: #1f3a93; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+  .snp { margin-top: 8px; font-size: 22px; color: #4d5159; line-height: 1.55; font-weight: 450; }
+  .mk { display: inline-block; filter: blur(6px); }
+  .hl { position: relative; z-index: 0; }
+  .hl:before { content: ""; position: absolute; z-index: -1; left: -3px; right: -3px; top: 4px; bottom: 1px; background: #ffe07a; border-radius: 4px;
+               transform-origin: left center; transform: scaleX(var(--k, 0)); }
+</style></head>
+<body><div id="stage"><div id="cam">
+  <div id="bar"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#8b9099" stroke-width="2.2"/><path d="M15 15 L21 21" stroke="#8b9099" stroke-width="2.4" stroke-linecap="round"/></svg><span id="q"></span><span id="caret"></span></div>
+  <div id="tabs"><div>전체</div><div class="on">뉴스</div><div>이미지</div><div>동영상</div></div>
+  <div id="rule"></div>
+  <div id="list"></div>
+</div><div id="fade"></div></div>
+<script src="common.js"></script>
+<script>
+window.TOTAL = 10;
+const Q = "홍채로 사람 인증";
+const M = (s) => `<span class="mk">${s}</span>`;   // 서비스 이름은 흐리게
+// 실제 기사 제목 (매체 · 날짜). 1번 설명은 한국경제 사진 설명 원문.
+const R = [
+  ["한국경제", "2026.03.13", `"저 맞아요" 얼굴 보여주자 '깜짝'…'핫플' 포차에 무슨 일이 [현장+]`,
+   `… 서울 종로구 익선동 '${M("월드")} 스페이스 서울'에서 30대 직장인 홍모 씨가 ${M("오브(Orb)")}로 <span class="hl" id="hl">홍채 인식을 해 사람인 것을 인증할 수 있는</span> '${M("월드 ID")}'를 만들고 있다.`],
+  ["Axios", "2026.04.17", `Sam Altman's "proof of human" company pushes into mainstream services`],
+  ["Fox News", "2025.05", `Controversial biometric iris scanning launches in US cities for digital identity`],
+  ["TechCrunch", "2024.10.17", `Sam Altman's ${M("Worldcoin")} becomes ${M("World")} and shows new iris-scanning ${M("Orb")} to prove your humanity`],
+  ["The Korea Times", "2024.06", `'We don't sell iris information,' says ${M("Worldcoin")}'s only Korean employee`],
+  ["NPR", "2023.08.13", `Silicon Valley's latest hype: Eyeball-scanning silver orbs to confirm you're human`],
+];
+const els = []; let y = 240;
+R.forEach(([s, d, t, sn], i) => {
+  const e = document.createElement("div"); e.className = "res"; e.style.top = y + "px";
+  e.innerHTML = `<div class="src">${s} <span>· ${d}</span></div><div class="ttl">${t}</div>` + (sn ? `<div class="snp">${sn}</div>` : "");
+  $("#list").appendChild(e); els.push(e); y += e.offsetHeight + 40;
+});
+window.render = (t) => {
+  $("#fade").style.opacity = 1 - ease(t / 0.25);
+  // 검색어 입력 → 검색창이 위로
+  const n = Math.floor(Q.length * seg(t, 0.35, 1.3)); $("#q").textContent = Q.slice(0, n);
+  $("#caret").style.opacity = t < 1.9 ? (Math.floor(t * 2.4) % 2 ? 0.15 : 1) : 0;
+  const up = einout(seg(t, 1.95, 0.6));
+  const bar = $("#bar"); bar.style.top = lerp(470, 50, up) + "px"; bar.style.left = lerp(530, 300, up) + "px";
+  bar.style.transform = `scale(${lerp(1, 0.94, up)})`; bar.style.transformOrigin = "left center";
+  const tb = eout(seg(t, 2.35, 0.4)); $("#tabs").style.opacity = tb; $("#rule").style.opacity = tb;
+  // 기사들이 차르륵
+  els.forEach((e, i) => { rise(e, t, 2.55 + i * 0.13, 0.45, 26);
+    if (i > 0) e.style.opacity = +e.style.opacity * (1 - 0.6 * ease(seg(t, 4.6, 0.7))); });
+  // 1번 기사로 줌 → 형광펜
+  $("#hl").style.setProperty("--k", einout(seg(t, 6.3, 0.9)));
+  camera($("#cam"), t, [[0, 1, 960, 540], [4.5, 1, 960, 540], [6.0, 1.4, 930, 330], [10, 1.43, 932, 332]]);
+};
+render(0);
+</script></body></html>
