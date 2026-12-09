@@ -154,6 +154,22 @@ if MODE == "B":
         edge = Image.composite(full, Image.new("L", full.size, 0), full.filter(ImageFilter.MinFilter(13)).point(lambda v: 255 - v))
         ROOMS.append((col, mk, edge.filter(ImageFilter.MaxFilter(3)), edge.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(10))))
 
+# 카메라 (A): 전체 → 초록 쪽으로 밀어 들어감 → 보라·노랑 쪽으로 → 다시 전체. 맞는 순간 살짝 튐
+CAM = [(0.0, 1.0, 960, 540), (0.1, 1.0, 960, 540), (0.65, 1.95, 770, 790), (1.6, 2.05, 770, 790),
+       (1.7, 2.05, 770, 790), (2.1, 2.0, 1215, 705), (2.42, 2.05, 1215, 705), (2.78, 1.0, 960, 540), (9, 1.0, 960, 540)]
+HITS = (1.6, 2.27)
+def cam(c, t):
+    for (ta, za, xa, ya), (tb, zb, xb, yb) in zip(CAM, CAM[1:]):
+        if ta <= t < tb: break
+    u = ease((t - ta) / (tb - ta))
+    z, x, y = za + (zb - za) * u, xa + (xb - xa) * u, ya + (yb - ya) * u
+    for th in HITS:                                                    # 맞는 순간 살짝 당겨지는 펀치
+        v = (t - th) / 0.35
+        if 0 <= v < 1: z *= 1 + 0.035 * np.sin(np.pi * v) * (1 - v)
+    w, h = W / z, H / z
+    x = min(max(x, w / 2), W - w / 2); y = min(max(y, h / 2), H - h / 2)
+    return c.transform((W, H), Image.EXTENT, (x - w / 2, y - h / 2, x + w / 2, y + h / 2), Image.BICUBIC)
+
 def frame(t):
     fi = int((t - T0) * FPS)
     f = start if fi < 0 else TL[min(fi, len(TL) - 1)]
@@ -182,6 +198,7 @@ def frame(t):
         c = neon(c, sg, ga, t)
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     c = Image.alpha_composite(c.convert("RGBA"), ov).convert("RGB")
+    if MODE == "A": c = cam(c, t)
     a = min(ease(t / 0.2), 1 - ease((t - (TOTAL - 0.2)) / 0.2))
     if a < 1: c = Image.blend(Image.new("RGB", (W, H), BG), c, max(0, a))
     return c
