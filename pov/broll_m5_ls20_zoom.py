@@ -75,7 +75,7 @@ SRC = Image.fromarray(PAL[start]).resize((64 * SRCS, 64 * SRCS), Image.NEAREST)
 F_W = font(46, 800, mono=False)
 FULL = (32.0, 32.0, H / 64)                                          # (가로 칸, 세로 칸, 칸당 픽셀)
 # 대상: (이름, 아이콘, 칸 범위 r0, r1, c0, c1, 줌 칸당 픽셀)
-TG = [("모양", "rotate", 11, 13, 49, 51, 62), ("색", "color", 46, 48, 30, 32, 62), ("문", "door", 48, 56, 52, 60, 44)]
+TG = [("모양", "rotate", 11, 13, 50, 52, 62), ("색", "color", 46, 48, 30, 32, 62), ("문", "door", 48, 56, 52, 60, 44)]
 BAR = ("횟수", "time", 60, 61, 13, 54)
 SEG = 1.05; T_S = 0.45                                               # 대상마다 1.05초 (이동 0.45 + 머무름)
 T_OUT = T_S + SEG * len(TG)
@@ -116,7 +116,7 @@ def frame(t):
         ty = y1 + 24 if y1 + 140 < H else y0 - 116
         tag(d, (x0 + x1) / 2, ty, kind, word, a)
     for i, (word, kind, r0, r1, c0, c1, _) in enumerate(TG):
-        ts = T_S + SEG * i + 0.4
+        ts = T_S + SEG * i + 0.45
         a = eout((t - ts) / 0.25) * (1 - ease((t - (T_S + SEG * (i + 1)) + 0.05) / 0.2))
         if t >= T_OUT + 0.45: a = eout((t - T_OUT - 0.45 - i * 0.1) / 0.3)   # 마지막 전체 화면: 셋 다 다시
         if a > 0: ring_tag(r0, r1, c0, c1, kind, word, a)
