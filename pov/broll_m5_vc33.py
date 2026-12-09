@@ -1,6 +1,6 @@
 """미션 5 자료화면: VC33(물채우기) — AI 공식 규칙 플레이 기록을 공식 게임 엔진으로 다시 실행. 글자 없음.
   A (3초): 3단계 24수. 기둥의 색 표시 → 같은 색 형광 점선(주변은 어둡게), 부표 색 띠가 그 높이에 닿으면 굵은 형광 실선. "물높이에 색만 맞추면 되는 줄 알고"
-  B (7초): 7단계 49수. 칸막이(검은 벽)가 빛나고, 부표마다 가야 할 칸으로 같은 색 화살표 → 실제 플레이 → 같은 색끼리 높이 맞춤.
+  B (7초): 7단계 49수. 칸막이(검은 벽)가 빛나고, 색마다 가야 할 칸이 그 색으로 물듦 → 실제 플레이 → 같은 색끼리 높이 맞춤.
      "이번에는 칸막이로 나뉜 공간까지 색깔별로 맞춰야"
 실행: python pov/broll_m5_vc33.py A|B <출력 mp4> [미리보기 초,...]"""
 import json, subprocess, sys
@@ -131,22 +131,28 @@ def neon(c, sg, a, t):
     c = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
     return Image.alpha_composite(c, core).convert("RGB")
 
-def arrow(d, p0, p1, col, k, a):
-    """p0 → p1 곡선 화살표 (k: 그려진 비율)"""
-    (x0, y0), (x1, y1) = p0, p1
-    mx, my = (x0 + x1) / 2, (y0 + y1) / 2; dx, dy = x1 - x0, y1 - y0
-    cx, cy = mx - dy * 0.15, my + dx * 0.15
-    n = 40; pts = []
-    for i in range(int(n * k) + 1):
-        u = i / n; pts.append(((1 - u) ** 2 * x0 + 2 * (1 - u) * u * cx + u * u * x1, (1 - u) ** 2 * y0 + 2 * (1 - u) * u * cy + u * u * y1))
-    if len(pts) < 2: return
-    d.line(pts, fill=rgba((11, 13, 16), 0.7 * a), width=16, joint="curve")
-    d.line(pts, fill=rgba(col, a), width=9, joint="curve")
-    (ax, ay), (bx, by) = pts[-2], pts[-1]; ang = np.arctan2(by - ay, bx - ax)
-    s = 30
-    tri = [(bx + s * np.cos(ang), by + s * np.sin(ang)), (bx + s * 0.8 * np.cos(ang + 2.4), by + s * 0.8 * np.sin(ang + 2.4)),
-           (bx + s * 0.8 * np.cos(ang - 2.4), by + s * 0.8 * np.sin(ang - 2.4))]
-    d.polygon(tri, fill=rgba(col, a), outline=rgba((11, 13, 16), 0.7 * a))
+def room(seed):
+    """seed 칸이 속한 칸막이 공간 (벽·문·테두리·버튼으로 막힌 영역) 마스크"""
+    block = np.isin(start, [1, 5, 7, 9]); block[:8] = block[56:] = block[:, :8] = block[:, 56:] = True   # 4 = 테두리 (부표 몸통도 4라 안쪽은 허용)
+    for mk, bu in ST.values():                                         # 벽 속 색 표시도 벽
+        if mk: block[mk[0], mk[1]:mk[2] + 1] = True
+    seen = np.zeros_like(block); st = [seed]
+    while st:
+        r, c = st.pop()
+        if not (0 <= r < 64 and 0 <= c < 64) or seen[r, c] or block[r, c]: continue
+        seen[r, c] = True; st += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]
+    return seen
+
+ROOMS = []                                                            # (색, 목표 공간 채움, 테두리 빛) — 끝 장면 부표가 있는 칸
+if MODE == "B":
+    for col in BUOYC:
+        if col not in FIN or not FIN[col][1]: continue
+        r, c0, c1 = FIN[col][1]
+        rm = room((r, c0))
+        full = Image.fromarray((rm * 255).astype(np.uint8)).resize((GS, GS), Image.NEAREST).crop(VIEW)
+        mk = Image.fromarray((rm & ~np.isin(start, BUOYC)).astype(np.uint8) * 255).resize((GS, GS), Image.NEAREST).crop(VIEW)   # 부표 색 띠는 안 물듦
+        edge = Image.composite(full, Image.new("L", full.size, 0), full.filter(ImageFilter.MinFilter(13)).point(lambda v: 255 - v))
+        ROOMS.append((col, mk, edge.filter(ImageFilter.MaxFilter(3)), edge.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(10))))
 
 def frame(t):
     fi = int((t - T0) * FPS)
@@ -159,6 +165,15 @@ def frame(t):
             glow = Image.new("RGB", (NV * CELL, NV * CELL), AMB)
             c.paste(glow, (VX, 0), WGLOW.crop(VIEW).point(lambda v: int(v * 0.35 * kw)))
             c.paste(glow, (VX, 0), WMASK.crop(VIEW).point(lambda v: int(v * 0.7 * kw)))
+    if MODE == "B":                                                    # 색마다 가야 할 칸이 그 색으로 물듦 (0.9~2.6초)
+        for i, (col, mk, edge, eglow) in enumerate(ROOMS):
+            k = eout((t - 0.9 - i * 0.35) / 0.45) * (1 - ease((t - 2.0) / 0.45))
+            if k <= 0: continue
+            tint = Image.new("RGB", mk.size, RGB[col]); box = c.crop((VX, 0, VX + NV * CELL, NV * CELL))
+            box = Image.composite(tint, box, mk.point(lambda v: int(v * 0.32 * k)))
+            box = Image.composite(tint, box, eglow.point(lambda v: int(v * 0.6 * k)))
+            box = Image.composite(Image.new("RGB", mk.size, tuple(int(v + (255 - v) * 0.4) for v in RGB[col])), box, edge.point(lambda v: int(v * k)))
+            c.paste(box, (VX, 0))
     ga = eout((t - (0.15 if MODE == "A" else 2.3)) / 0.35)
     if ga > 0:                                                        # 주변을 어둡게, 높이 선은 형광빛
         sg, buoys = segs(f)
@@ -166,13 +181,6 @@ def frame(t):
         c = Image.composite(c, dark, Image.eval(spotlight(c, sg, buoys, 1.0), lambda v: int(255 - (255 - v) * ga)))
         c = neon(c, sg, ga, t)
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
-    if MODE == "B":                                                    # 가야 할 칸으로 화살표 (1.0~2.6초, 재생 시작하면 사라짐)
-        for i, col in enumerate(BUOYC):
-            if col not in ST or col not in FIN or not ST[col][1] or not FIN[col][1]: continue
-            (r0, a0, b0), (r1, a1, b1) = ST[col][1], FIN[col][1]
-            p0 = (GX + (a0 + b0 + 1) / 2 * CELL, GY + r0 * CELL - 30); p1 = (GX + (a1 + b1 + 1) / 2 * CELL, GY + r1 * CELL - 30)
-            k = eout((t - 1.0 - i * 0.2) / 0.6); a = 1 - ease((t - T0 - 0.1) / 0.4)
-            if k > 0 and a > 0: arrow(d, p0, p1, RGB[col], k, a)
     c = Image.alpha_composite(c.convert("RGBA"), ov).convert("RGB")
     a = min(ease(t / 0.2), 1 - ease((t - (TOTAL - 0.2)) / 0.2))
     if a < 1: c = Image.blend(Image.new("RGB", (W, H), BG), c, max(0, a))
