@@ -1,5 +1,5 @@
 """미션 5 자료화면 v4 (5초, 1920×1080 60fps): "첫 번째 게임은 모양과 색을 맞춰서 정해진 횟수 안에 문까지 가는 게임."
-카메라 줌 없이: 모양 칸·색 칸·문을 크게 세 개 나란히 보여 준 뒤, 맵이 나타나며 셋이 실제 자리로 날아가 놓임. 마지막에 남은 횟수 막대.
+카메라 줌 없이: 모양 칸·색 칸·문을 크게 세 개 나란히 보여 준 뒤, 맵이 나타나며 셋이 실제 자리로 날아가 놓임.
 실제 데이터: AI의 공식 규칙 플레이 기록(ai_solutions/m5_A_official/log.jsonl) 중 LS20 3단계 43수를 공식 게임 엔진으로 다시 실행.
 3단계는 색 바꾸는 칸(20번째 수)과 모양 돌리는 칸(38·40번째 수)을 모두 지나야 하는 단계. 글자 없이 아이콘만(열쇠·문·모래시계·색·회전).
 실행: python pov/broll_m5_ls20_assemble.py <출력 mp4> [미리보기 초,...]"""
@@ -76,7 +76,6 @@ MZ = H / 64; MX = (W - H) / 2                                        # 전체 �
 MAP = Image.fromarray(PAL[start]).resize((H, H), Image.NEAREST)
 # (말, 아이콘, 보여 줄 칸 범위 r0, r1, c0, c1) — 범위는 맵 데이터에서 잰 값 + 둘레 한 칸
 EL = [("모양", "rotate", 10, 14, 49, 53), ("색", "color", 45, 49, 29, 33), ("문", "door", 48, 56, 52, 60)]
-BAR = ("횟수", "time", 60, 61, 13, 54)
 CARD = 380; CXS = [960 - 500, 960, 960 + 500]; CYC = 500
 T_C = [0.25, 0.45, 0.65]; T_F0, T_F1 = 2.3, 3.4                     # 카드 등장 / 날아가기
 def lerp(a, b, k): return a + (b - a) * k
@@ -117,12 +116,6 @@ def frame(t):
         ty0 = by + ch + 28
         ty1 = my + mh + 12 if my + mh + 90 < 940 else my - 80
         tag(d, x + w / 2, lerp(ty0, ty1, k), kind, word, ka, sc=lerp(1.0, 0.72, k))
-    word, kind, r0, r1, c0, c1 = BAR
-    a = eout((t - T_F1 - 0.25) / 0.35)
-    if a > 0:
-        mx, my, mw, mh = map_rect(r0, r1, c0, c1)
-        d.rounded_rectangle([mx - 5, my - 5, mx + mw + 5, my + mh + 5], 8, outline=rgba(AMB, a), width=4)
-        tag(d, MX + H + 130, my + mh / 2 - 33, kind, word, a, sc=0.72)
     c = Image.alpha_composite(c.convert("RGBA"), ov).convert("RGB")
     ao = 1 - ease((t - (TOTAL - 0.25)) / 0.25)
     if ao < 1: c = Image.blend(Image.new("RGB", (W, H), BG), c, ao)
