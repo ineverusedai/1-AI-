@@ -2,71 +2,102 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="base.css">
 <style>
-  .hd { position: absolute; top: 200px; font-size: 56px; font-weight: 800; letter-spacing: -0.02em; }
-  .row { position: absolute; left: 0; width: 1920px; height: 220px; }
-  .rl { position: absolute; left: 810px; width: 300px; top: 62px; text-align: center; font-size: 34px; font-weight: 700; color: var(--ink); }
-  .v { position: absolute; top: 20px; font-size: 96px; font-weight: 800; line-height: 1; }
-  .v.l { right: 1130px; text-align: right; } .v.r { left: 1130px; }
-  .sub { position: absolute; top: 128px; font-size: 22px; color: var(--mute); font-weight: 500; }
-  .sub.l { right: 1130px; } .sub.r { left: 1130px; }
-  .b { position: absolute; top: 176px; height: 24px; border-radius: 12px; background: #d9d6ce; }
-  .b.l { right: 1130px; } .b.r { left: 1130px; }
-  .hi { position: absolute; height: 78px; background: #ffe38a; border-radius: 6px; transform-origin: left center; transform: scaleX(0); }
-  .ck { position: absolute; top: 40px; width: 52px; height: 52px; border-radius: 26px; opacity: 0; }
-  .ck svg { width: 52px; height: 52px; }
+  .card { position: absolute; top: 170px; height: 760px; background: #fff; border-radius: 20px; box-shadow: 0 16px 46px rgba(20, 22, 30, .12); }
+  .ct { position: absolute; left: 48px; top: 40px; font-size: 32px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
+  .ct svg { width: 34px; height: 34px; }
+  .big { position: absolute; top: 120px; }
+  .big .who { font-size: 24px; font-weight: 700; color: var(--mute); }
+  .big .v { font-size: 84px; font-weight: 900; line-height: 1.1; }
+  .ring { position: absolute; pointer-events: none; }
+  .note { position: absolute; font-size: 26px; font-weight: 800; color: #e5484d; opacity: 0; white-space: nowrap; }
+  /* 시간 축 */
+  #axis { position: absolute; left: 60px; top: 520px; width: 680px; height: 6px; border-radius: 3px; background: #e3e1da; }
+  .tk { position: absolute; top: 548px; font-size: 20px; color: var(--mute); font-weight: 600; transform: translateX(-50%); }
+  .tkl { position: absolute; top: 512px; width: 2px; height: 22px; background: #cfccc4; }
+  .mk { position: absolute; width: 0; }
+  .mk .ln { position: absolute; left: -2px; width: 4px; border-radius: 2px; }
+  .mk .dot { position: absolute; left: -11px; width: 22px; height: 22px; border-radius: 11px; border: 4px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .mk .pl { position: absolute; transform: translateX(-50%); padding: 6px 14px; border-radius: 10px; color: #fff; font-size: 22px; font-weight: 800; white-space: nowrap; }
+  .hl { background: linear-gradient(#ffe07a, #ffe07a) no-repeat 0 78% / calc(var(--k, 0) * 100%) 70%; border-radius: 6px; padding: 0 6px; margin: 0 -6px; }
+  /* 단계별 막대 */
+  #chart { position: absolute; left: 50px; top: 330px; width: 760px; height: 330px; }
+  .lv { position: absolute; bottom: 40px; width: 14px; border-radius: 4px 4px 0 0; }
+  .gl { position: absolute; bottom: 0; font-size: 19px; font-weight: 700; color: var(--mute); transform: translateX(-50%); }
+  .sep { position: absolute; bottom: 30px; width: 1px; height: 290px; background: #ecebe6; }
+  #base { position: absolute; left: 0; right: 0; bottom: 38px; height: 2px; background: #d9d6ce; }
+  .lg { position: absolute; top: 300px; font-size: 20px; font-weight: 600; color: var(--mute); display: flex; gap: 22px; }
+  .lg i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
+  #f19 { position: absolute; left: 50px; top: 690px; font-size: 24px; font-weight: 700; color: var(--ink); opacity: 0; }
+  #f19 b { color: var(--ai); }
 </style></head>
 <body><div id="stage"><div id="cam">
-  <div class="hd" id="hh" style="right:1130px;color:var(--human)">사람</div>
-  <div class="hd" id="ha" style="left:1130px;color:var(--ai)">AI</div>
-  <div class="row" id="r1" style="top:350px">
-    <div class="rl">걸린 시간</div>
-    <div class="v l num" id="v1l">0:00</div><div class="v r num" id="v1r">0:00</div>
-    <div class="sub l">내 기록</div>
-    <div class="b l" id="b1l"></div><div class="b r" id="b1r"></div>
-    <div class="ck" id="c1" style="background:var(--human)"><svg viewBox="0 0 52 52"><path d="M15 27 l8 8 l15 -17" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="card" id="cl" style="left:110px;width:800px">
+    <div class="ct"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="#17191e" stroke-width="2.2"/><path d="M12 9v4l3 2M9 3h6" stroke="#17191e" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>걸린 시간</div>
+    <div class="big" style="left:60px"><div class="who">나</div><div class="v num" id="tme" style="color:var(--human)">0:00</div></div>
+    <div class="ring" id="r1" style="left:22px;top:136px"></div>
+    <div class="note" id="n1" style="left:150px;top:304px">더 빠름</div>
+    <div class="big" style="left:430px"><div class="who">AI</div><div class="v num" style="color:var(--ai)"><span class="hl" id="tai">0:00</span></div></div>
+    <div id="axis"></div><div id="ticks"></div>
+    <div class="mk" id="mme"><div class="ln" style="background:var(--human);top:-120px;height:126px"></div><div class="dot" style="background:var(--human);top:-128px"></div><div class="pl" style="background:var(--human);top:-180px">나</div></div>
+    <div class="mk" id="mai"><div class="ln" style="background:var(--ai);top:0;height:96px"></div><div class="dot" style="background:var(--ai);top:86px"></div><div class="pl" style="background:var(--ai);top:118px">AI</div></div>
   </div>
-  <div class="row" id="r2" style="top:650px">
-    <div class="rl">움직인 횟수</div>
-    <div class="hi" id="hl" style="left:1116px;top:30px"></div>
-    <div class="v l num" id="v2l">0</div><div class="v r num" id="v2r">0</div>
-    <div class="sub l">처음 해 본 사람 · 공식 기록</div>
-    <div class="b l" id="b2l"></div><div class="b r" id="b2r"></div>
-    <div class="ck" id="c2" style="background:var(--ai)"><svg viewBox="0 0 52 52"><path d="M15 27 l8 8 l15 -17" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="card" id="cr" style="left:960px;width:860px">
+    <div class="ct"><svg viewBox="0 0 24 24"><path d="M5 20l3-7 4 3 3-6 4 2" stroke="#17191e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="20" r="1.6" fill="#17191e"/><circle cx="19" cy="12" r="1.6" fill="#17191e"/></svg>움직인 횟수</div>
+    <div class="big" style="left:60px"><div class="who">사람 · 공식 기준</div><div class="v num" id="mhu" style="color:#9a9ea6">0</div></div>
+    <div class="big" style="left:470px"><div class="who">AI</div><div class="v num" id="mai2" style="color:var(--ai)">0</div></div>
+    <div class="ring" id="r2" style="left:420px;top:136px"></div>
+    <div class="note" id="n2" style="left:700px;top:212px">절반</div>
+    <div class="lg" style="left:540px"><span><i style="background:#c9c6bd"></i>사람</span><span><i style="background:var(--ai)"></i>AI</span></div>
+    <div id="chart"><div id="base"></div></div>
+    <div id="f19">20단계 중 <b>19단계</b>를 사람보다 적게 움직여서 깸</div>
   </div>
 </div><div id="fade"></div></div>
 <script src="common.js"></script>
 <script>
 window.TOTAL = 10;
-const MAXL = 560;
-const T_ME = 20 * 60 + 14, T_AI = 45 * 60 + 41;          // 내 기록 20:14, AI 45:41
-const M_HU = 1431, M_AI = 721;                             // 공식 사람 기준 합, AI 행동 수
+const T_ME = 20 * 60 + 14, T_AI = 45 * 60 + 41, AXM = 50 * 60, AXW = 680;   // 축 0~50분
+const HUM = [22, 123, 73, 84, 96, 192, 186, 43, 12, 23, 28, 65, 37, 7, 18, 44, 61, 131, 34, 152];
+const AI = [15, 45, 43, 47, 52, 98, 128, 4, 7, 14, 16, 21, 13, 13, 7, 24, 26, 79, 20, 49];
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-function row(t, t0, a, b, maxv, f, L, R, BL, BR, win, CK) {
-  const u = einout(seg(t, t0, 1.4));
-  L.textContent = f(a * u); R.textContent = f(b * u);
-  BL.style.width = MAXL * a / maxv * u + "px"; BR.style.width = MAXL * b / maxv * u + "px";
-  const w = ease(seg(t, t0 + 1.5, 0.4));
-  const [WV, WB, LV, LB, col] = win === "L" ? [L, BL, R, BR, "--human"] : [R, BR, L, BL, "--ai"];
-  const ink = [23, 25, 30], mute = [160, 164, 172];
-  const g = ink.map((v, i) => Math.round(v + (mute[i] - v) * w));
-  WV.style.color = w > 0 ? `color-mix(in srgb, var(${col}) ${w * 100}%, rgb(23,25,30))` : "rgb(23,25,30)";
-  LV.style.color = `rgb(${g})`;
-  WB.style.background = `color-mix(in srgb, var(${col}) ${w * 100}%, #d9d6ce)`; LB.style.background = "#d9d6ce";
-  const c = eout(seg(t, t0 + 1.55, 0.35)); CK.style.opacity = c; CK.style.transform = `scale(${0.7 + 0.3 * c})`;
-}
+[0, 10, 20, 30, 40, 50].forEach((m) => {
+  const x = 60 + m * 60 / AXM * AXW;
+  $("#ticks").insertAdjacentHTML("beforeend", `<div class="tkl" style="left:${x - 1}px"></div><div class="tk" style="left:${x}px">${m}분</div>`);
+});
+const SPAN = 760 / 20, HMAX = 260, bars = [];
+HUM.forEach((h, i) => {
+  const gx = i * SPAN + (i >= 7 ? 6 : 0) + (i >= 13 ? 6 : 0) - 8;
+  const a = document.createElement("div"), b = document.createElement("div");
+  a.className = b.className = "lv"; a.style.left = gx + 4 + "px"; b.style.left = gx + 20 + "px";
+  a.style.background = "#c9c6bd"; b.style.background = "var(--ai)";
+  $("#chart").append(a, b); bars.push([a, b, h, AI[i]]);
+});
+[[0, 7, "LS20"], [7, 13, "FT09"], [13, 20, "VC33"]].forEach(([s, e, n], j) => {
+  const x0 = s * SPAN + j * 6, x1 = e * SPAN + j * 6 - 8;
+  $("#chart").insertAdjacentHTML("beforeend", `<div class="gl" style="left:${(x0 + x1) / 2}px">${n}</div>` + (j ? `<div class="sep" style="left:${x0 - 12}px"></div>` : ""));
+});
+const R1 = ring($("#r1"), 330, 160), R2 = ring($("#r2"), 270, 160);
 window.render = (t) => {
   $("#fade").style.opacity = 1 - ease(t / 0.25);
-  rise($("#hh"), t, 0.05); rise($("#ha"), t, 0.15);
-  rise($("#r1"), t, 0.3); rise($("#r2"), t, 2.3);
-  row(t, 0.55, T_ME, T_AI, T_AI, mmss, $("#v1l"), $("#v1r"), $("#b1l"), $("#b1r"), "L", $("#c1"));
-  row(t, 2.55, M_HU, M_AI, M_HU, fmt, $("#v2l"), $("#v2r"), $("#b2l"), $("#b2r"), "R", $("#c2"));
-  $("#c1").style.left = 790 - $("#v1l").offsetWidth - 76 + "px"; $("#c2").style.left = 1130 + $("#v2r").offsetWidth + 34 + "px";
-  // "AI는 느렸지만" → AI 시간 살짝 강조, "헛손질은 적었다" → 721 형광펜
-  const p1 = Math.sin(Math.PI * seg(t, 5.3, 0.7));
-  $("#v1r").style.transform = `scale(${1 + 0.06 * p1})`; $("#v1r").style.transformOrigin = "left center";
-  const hw = $("#v2r").offsetWidth + 28; $("#hl").style.width = hw + "px";
-  $("#hl").style.transform = `scaleX(${einout(seg(t, 7.2, 0.6))})`;
-  camera($("#cam"), t, [[0, 1, 960, 540], [4.4, 1, 960, 540], [5.4, 1.28, 1280, 610], [6.6, 1.3, 1290, 650], [7.4, 1.4, 1290, 640], [10, 1.44, 1290, 644]]);
+  rise($("#cl"), t, 0.0, 0.5, 24); rise($("#cr"), t, 0.15, 0.5, 24);
+  // 시간: 두 타이머가 같이 흐름 → 나는 20:14에서, AI는 45:41에서 멈춤
+  const clk = AXM * 0.92 * einout(seg(t, 0.5, 2.0)), me = Math.min(T_ME, clk), ai = Math.min(T_AI, clk);
+  $("#tme").textContent = mmss(me); $("#tai").textContent = mmss(ai);
+  $("#mme").style.left = 60 + me / AXM * AXW + "px"; $("#mai").style.left = 60 + ai / AXM * AXW + "px";
+  $("#mme").style.top = $("#mai").style.top = "523px";
+  $("#mme").style.opacity = $("#mai").style.opacity = eout(seg(t, 0.5, 0.3));
+  R1(einout(seg(t, 2.6, 0.6))); $("#n1").style.opacity = eout(seg(t, 3.0, 0.3));
+  // 움직임: 단계별 막대가 왼쪽부터
+  bars.forEach(([a, b, h, x], i) => {
+    const u = eout(seg(t, 2.9 + i * 0.07, 0.5));
+    a.style.height = HMAX * h / 192 * u + "px"; b.style.height = HMAX * x / 192 * u + "px";
+    a.style.opacity = 1 - 0.45 * ease(seg(t, 7.6, 0.5));
+  });
+  const mu = einout(seg(t, 2.9, 2.0)); $("#mhu").textContent = fmt(1431 * mu); $("#mai2").textContent = fmt(721 * mu);
+  R2(einout(seg(t, 5.1, 0.6))); $("#n2").style.opacity = eout(seg(t, 5.5, 0.3));
+  // "AI는 느렸지만" → 45:41 형광펜, "헛손질은 적었다" → 단계별 막대로
+  $("#tai").style.setProperty("--k", einout(seg(t, 6.4, 0.6)));
+  rise($("#f19"), t, 8.0, 0.5, 10);
+  camera($("#cam"), t, [[0, 1, 960, 540], [5.9, 1, 960, 540], [6.6, 1.35, 680, 420], [7.3, 1.36, 690, 425], [8.1, 1.3, 1390, 690], [10, 1.33, 1390, 692]]);
 };
 render(0);
 </script></body></html>

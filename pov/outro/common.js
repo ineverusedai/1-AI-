@@ -19,3 +19,15 @@ function camera(el, t, keys) {
 function rise(el, t, a, d = 0.45, dy = 18) {
   const u = eout(seg(t, a, d)); el.style.opacity = u; el.style.transform = `translateY(${(1 - u) * dy}px)`;
 }
+// 손으로 그린 듯한 동그라미 (마커펜). el 위에 SVG 를 깔고, k(0~1)만큼 그려짐
+function ring(el, w, h, col = "#e5484d", sw = 6) {
+  const N = 64, pts = [];
+  for (let i = 0; i <= N * 1.12; i++) {
+    const a = -2.2 + (i / N) * Math.PI * 2, r = 1 + 0.035 * Math.sin(i * 0.9) + 0.05 * (i / N);
+    pts.push([w / 2 + Math.cos(a) * (w / 2 - sw) * r * 0.97, h / 2 + Math.sin(a) * (h / 2 - sw) * r * 0.94]);
+  }
+  const d = "M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L");
+  el.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible;position:absolute;left:0;top:0">
+    <path d="${d}" pathLength="1" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1" opacity=".9"/></svg>`;
+  const p = el.querySelector("path"); return (k) => { p.style.strokeDashoffset = 1 - k; };
+}
