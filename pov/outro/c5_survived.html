@@ -2,123 +2,83 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="base.css">
 <style>
-  :root { --ok: #17e35c; --red: #e0362b; }
-  #glow { position: absolute; left: 960px; top: 430px; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; border-radius: 50%; }
-  /* 24시간 다이얼 */
-  #dial { position: absolute; left: 560px; top: 30px; width: 800px; height: 800px; overflow: visible; }
-  #hr { position: absolute; left: 960px; top: 58px; transform: translateX(-50%); font-size: 34px; font-weight: 900; letter-spacing: -0.01em;
-        padding: 4px 18px 6px; border-radius: 12px; color: #fff; white-space: nowrap; }
-  /* 내 계정 */
-  #acc { position: absolute; left: 770px; top: 240px; width: 380px; height: 380px; transform-origin: 50% 50%; }
-  #av { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #000;
-        box-shadow: 0 26px 56px rgba(20, 24, 34, .3), 0 8px 16px rgba(20, 24, 34, .14); }
-  #av img { width: 100%; height: 100%; display: block; }
-  #av:after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 8px rgba(255,255,255,.92); }
-  #wave { position: absolute; left: 960px; top: 430px; width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%;
-          border: 10px solid var(--ok); opacity: 0; }
-  /* 자물쇠 (몸통에 미션 5칸 불) */
-  #lock { position: absolute; left: 820px; top: 470px; width: 280px; height: 300px; overflow: visible; transform-origin: 50% 100%; }
-  #shackle { transform-origin: 196px 140px; }
+  :root { --ok: #1db954; --red: #e0362b; }
   /* 미션 원 */
-  .ms { position: absolute; left: 0; top: 0; width: 150px; height: 150px; transform-origin: 50% 50%; opacity: 0; }
-  .ms .disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #fff;
-              box-shadow: 0 16px 30px rgba(20, 24, 34, .24), 0 4px 8px rgba(20, 24, 34, .12); }
+  .ms { position: absolute; left: 0; top: 0; width: 230px; height: 230px; transform-origin: 50% 50%; opacity: 0; }
+  .ms .disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 12px 28px rgba(20, 24, 34, .18); }
   .ms .disc img { width: 100%; height: 100%; display: block; }
-  .ms .disc:after { content: ""; position: absolute; inset: 0; border-radius: 50%;
-                    background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.36), rgba(255,255,255,0) 48%);
-                    box-shadow: inset 0 -10px 18px rgba(0,0,0,.24), inset 0 0 0 5px rgba(255,255,255,.92); }
-  .ok { position: absolute; right: -10px; bottom: -6px; width: 60px; height: 60px; border-radius: 50%; background: var(--ok); opacity: 0;
-        box-shadow: 0 0 0 5px #fff, 0 0 26px rgba(23, 227, 92, .8), 0 6px 12px rgba(0,0,0,.18); }
+  .ok { position: absolute; right: -4px; bottom: 0; width: 76px; height: 76px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 6px #fff; opacity: 0; }
   .ok svg { position: absolute; inset: 0; }
-  .ok path { fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .ok path { fill: none; stroke: #fff; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  /* 내 계정 + 24시간 링 */
+  #acc { position: absolute; left: 960px; top: 410px; width: 0; height: 0; opacity: 0; }
+  #ring { position: absolute; left: -250px; top: -250px; width: 500px; height: 500px; }
+  #av { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px; border-radius: 50%; overflow: hidden; background: #000;
+        box-shadow: 0 16px 36px rgba(20, 24, 34, .2); }
+  #av img { width: 100%; height: 100%; display: block; }
+  #hr { position: absolute; left: 0; top: -310px; transform: translateX(-50%); font-size: 30px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  #lock { position: absolute; left: -62px; top: 96px; width: 124px; height: 150px; overflow: visible; }
+  #shackle { transform-origin: 86px 60px; }
 </style></head>
 <body><div id="stage"><div id="cam">
-  <div id="glow"></div>
-  <svg id="dial" viewBox="0 0 800 800">
-    <g id="ticks"></g>
-    <circle cx="400" cy="400" r="262" fill="none" stroke="#eceef1" stroke-width="26"/>
-    <circle id="arc" cx="400" cy="400" r="262" fill="none" stroke="var(--red)" stroke-width="26" pathLength="1" stroke-dasharray="1 1" transform="rotate(-90 400 400) scale(1 -1) translate(0 -800)"/>
-    <circle id="head" r="19" fill="#fff" stroke="var(--red)" stroke-width="8"/>
-  </svg>
-  <div id="hr" class="num">24시간</div>
-  <div id="wave"></div>
-  <div id="acc"><div id="av"><img src="assets/account.png"></div></div>
-  <svg id="lock" viewBox="0 0 280 300">
-    <g id="shackle"><path d="M84 150V96a56 56 0 0 1 112 0v54" fill="none" stroke="#2b2e35" stroke-width="26" stroke-linecap="round"/></g>
-    <rect x="20" y="136" width="240" height="160" rx="30" fill="#17191e"/>
-    <rect x="20" y="136" width="240" height="30" rx="15" fill="#fff" opacity=".07"/>
-    <circle cx="140" cy="192" r="15" fill="#f2f3f5"/><path d="M133 197h14l-3 26h-8z" fill="#f2f3f5"/>
-    <g id="leds"></g>
-  </svg>
   <div id="row"></div>
+  <div id="acc">
+    <svg id="ring" viewBox="0 0 500 500">
+      <circle cx="250" cy="250" r="238" fill="none" stroke="#ececef" stroke-width="12"/>
+      <circle id="arc" cx="250" cy="250" r="238" fill="none" stroke="var(--red)" stroke-width="12" stroke-linecap="round" pathLength="1"
+              stroke-dasharray="1 1" transform="translate(500 0) scale(-1 1) rotate(-90 250 250)"/>
+    </svg>
+    <div id="av"><img src="assets/account.png"></div>
+    <div id="hr">24시간</div>
+    <svg id="lock" viewBox="0 0 124 150">
+      <g id="shackle"><path d="M38 70V44a24 24 0 0 1 48 0v26" fill="none" stroke="#17191e" stroke-width="13" stroke-linecap="round"/></g>
+      <rect x="10" y="62" width="104" height="82" rx="16" fill="#17191e"/>
+      <circle cx="62" cy="97" r="9" fill="#fff"/><path d="M58 100h8l-2 18h-4z" fill="#fff"/>
+    </svg>
+  </div>
 </div><div id="fade"></div></div>
 <script src="common.js"></script>
 <script>
-window.TOTAL = 8;
-const back = (v, s = 1.9) => { v = clamp(v); return 1 + (s + 1) * Math.pow(v - 1, 3) + s * Math.pow(v - 1, 2); };
-const N = 5, SZ = 150, GAP = 46, YR = 905;
-const P = (r, f) => [400 + r * Math.sin(f * 2 * Math.PI), 400 - r * Math.cos(f * 2 * Math.PI)];
-// 24칸 눈금 (시간)
-for (let h = 0; h < 24; h++) {
-  const [x1, y1] = P(296, h / 24), [x2, y2] = P(h % 6 ? 308 : 318, h / 24);
-  $("#ticks").insertAdjacentHTML("beforeend", `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${h % 6 ? "#d3d5da" : "#9a9ea6"}" stroke-width="${h % 6 ? 4 : 6}" stroke-linecap="round"/>`);
-}
-const LED = [];
-for (let i = 0; i < N; i++) {
-  const x = 140 + (i - 2) * 38;
-  $("#leds").insertAdjacentHTML("beforeend", `<circle cx="${x}" cy="262" r="11" fill="#3a3e46"/>`);
-  LED.push($("#leds").lastElementChild);
-}
+window.TOTAL = 7;
+const back = (v, s = 1.4) => { v = clamp(v); return 1 + (s + 1) * Math.pow(v - 1, 3) + s * Math.pow(v - 1, 2); };
+const N = 5, S0 = 230, G0 = 60, S1 = 120, G1 = 36, Y0 = 540, Y1 = 900;
 const MS = [];
 for (let i = 0; i < N; i++) {
   const d = document.createElement("div"); d.className = "ms";
   d.innerHTML = `<div class="disc"><img src="../../results/examples/m${i + 1}_circle.png"></div>
-    <div class="ok"><svg viewBox="0 0 60 60"><path d="M17 31l9 9 18-20" pathLength="1"/></svg></div>`;
+    <div class="ok"><svg viewBox="0 0 76 76"><path d="M22 39l11 11 22-24" pathLength="1"/></svg></div>`;
   $("#row").appendChild(d); MS.push(d);
 }
-const mx = (i) => 960 - (N * SZ + (N - 1) * GAP) / 2 + SZ / 2 + i * (SZ + GAP);
-const T_UN = 3.75;                      // 풀리는 순간
-const mixc = (k) => `color-mix(in oklch, var(--ok) ${Math.round(clamp(k) * 100)}%, var(--red))`;
+const cx = (i, S, G) => 960 - (N * S + (N - 1) * G) / 2 + S / 2 + i * (S + G);
+const T_UN = 4.1;   // 풀리는 순간
 window.render = (t) => {
-  $("#fade").style.opacity = 1 - ease(t / 0.2);
-  const g = ease(seg(t, T_UN + 0.1, 0.5));           // 0 잠김 → 1 풀림
-  // 24시간이 째깍째깍 줄어듦 (풀리는 순간 멈춤). 남은 양은 대략적인 그림일 뿐 숫자는 쓰지 않음
-  const TK = 0.42, steps = Math.min(t, T_UN) / TK, st = Math.floor(steps) + eout(clamp((steps % 1) / 0.25));
-  const used = 0.045 * st, f = Math.max(0, 1 - used);
-  const arc = $("#arc"); arc.style.strokeDasharray = `${f} 1`; arc.style.stroke = mixc(g);
-  const [hx, hy] = P(262, used); const head = $("#head"); head.setAttribute("cx", hx); head.setAttribute("cy", hy); head.style.stroke = mixc(g);
-  const tick = t < T_UN ? Math.max(0, 1 - (steps % 1) / 0.3) : 0;
-  head.setAttribute("r", 19 + 5 * tick);
-  $("#dial").style.filter = `drop-shadow(0 0 ${8 + 10 * tick + 14 * g}px ${g > 0 ? `rgba(23,227,92,${0.55 * g})` : "rgba(224,54,43,.45)"})`;
-  $("#hr").style.background = mixc(g);
-  $("#glow").style.background = `radial-gradient(closest-side, ${g > 0 ? `rgba(23,227,92,${0.2 * g})` : `rgba(224,54,43,${0.1 + 0.05 * tick})`}, rgba(255,255,255,0))`;
-  // 계정: 잠겨서 흑백 → 풀리면 색이 돌아오며 통
-  const bump = 1 + 0.06 * Math.sin(Math.PI * seg(t, T_UN + 0.2, 0.45));
-  $("#acc").style.transform = `scale(${bump * (1 - 0.006 * tick)})`;
-  $("#av").style.filter = `grayscale(${1 - g}) brightness(${lerp(0.7, 1, g)})`;
-  const w = seg(t, T_UN + 0.2, 0.9); $("#wave").style.opacity = w > 0 ? 0.8 * (1 - w) : 0;
-  $("#wave").style.transform = `scale(${1 + 1.1 * eout(w)})`;
-  // 미션 원: 하나씩 통통 → 체크 → 자물쇠 불 하나씩
+  $("#fade").style.opacity = 1 - ease(t / 0.15);
+  // 1) 미션 5개 파바박 → 체크 파바박
+  const mv = einout(seg(t, 2.0, 0.7));
   MS.forEach((d, i) => {
-    const a = 0.45 + i * 0.45, u = seg(t, a, 0.5);
-    const fl = Math.sin(Math.PI * seg(t, T_UN + 0.15 + i * 0.05, 0.4));      // 풀릴 때 다 같이 한 번 반짝
-    d.style.opacity = eout(u * 2.5);
-    d.style.transform = `translate(${mx(i) - SZ / 2}px, ${YR - SZ / 2 + (1 - eout(u)) * 34 - 12 * fl}px) scale(${back(u)})`;
-    const c = a + 0.3, ok = d.querySelector(".ok"), k = seg(t, c, 0.35);
-    ok.style.opacity = eout(k * 3); ok.style.transform = `scale(${back(k, 2.4)})`;
-    ok.querySelector("path").style.strokeDashoffset = 1 - eout(seg(t, c + 0.08, 0.25));
-    const on = seg(t, c + 0.15, 0.2);
-    LED[i].setAttribute("fill", on > 0 ? `color-mix(in srgb, var(--ok) ${Math.round(on * 100)}%, #3a3e46)` : "#3a3e46");
-    LED[i].style.filter = on > 0 ? `drop-shadow(0 0 ${8 * on}px rgba(23,227,92,.9))` : "none";
+    const u = seg(t, 0.1 + i * 0.12, 0.4);
+    const x = lerp(cx(i, S0, G0), cx(i, S1, G1), mv), y = lerp(Y0, Y1, mv), s = lerp(1, S1 / S0, mv) * back(u);
+    d.style.opacity = eout(u * 3);
+    d.style.transform = `translate(${x - S0 / 2}px, ${y - S0 / 2}px) scale(${s})`;
+    const c = 0.95 + i * 0.1, ok = d.querySelector(".ok"), k = seg(t, c, 0.3);
+    ok.style.opacity = eout(k * 3); ok.style.transform = `scale(${back(k, 1.6)})`;
+    ok.querySelector("path").style.strokeDashoffset = 1 - eout(seg(t, c + 0.06, 0.22));
   });
-  // 자물쇠: 째깍마다 미세하게 떨림 → 고리 열림 → 떨어지며 사라짐
-  const sh = seg(t, T_UN, 0.25), dr = seg(t, T_UN + 0.35, 0.55);
-  $("#shackle").style.transform = `translateY(${-36 * eout(sh)}px) rotate(${-30 * eout(seg(t, T_UN + 0.12, 0.3))}deg)`;
-  const jig = tick * Math.sin(t * 95) * 2.5;
-  $("#lock").style.transform = `translate(${jig}px, ${140 * dr * dr}px) rotate(${12 * dr}deg)`;
-  $("#lock").style.opacity = 1 - ease(seg(t, T_UN + 0.5, 0.4));
-  // 카메라: 다이얼 가까이서 시작 → 빠지며 미션 → 풀릴 때 툭 → 천천히 다가감
-  camera($("#cam"), t, [[0, 1.2, 960, 440], [1.3, 1.0, 960, 540], [T_UN, 1.0, 960, 540], [T_UN + 0.35, 1.04, 960, 525], [8, 1.06, 960, 525]]);
+  // 2) 24시간 안에 잠긴 계정: 시간이 째깍째깍 줄어듦
+  const ap = eout(seg(t, 2.3, 0.5)), acc = $("#acc");
+  acc.style.opacity = ap; acc.style.transform = `translateY(${(1 - ap) * 30}px)`;
+  const TK = 0.4, steps = clamp((Math.min(t, T_UN) - 2.4) / TK, 0, 99), st = Math.floor(steps) + eout(clamp((steps % 1) / 0.2));
+  const left = 1 - 0.05 * st;
+  const g = ease(seg(t, T_UN + 0.15, 0.25));              // 0 잠김 → 1 풀림
+  const arc = $("#arc"); arc.style.strokeDasharray = `${left} 1`;
+  arc.style.stroke = g > 0.5 ? "var(--ok)" : "var(--red)";
+  $("#av").style.filter = `grayscale(${1 - g})`;
+  $("#av").style.transform = `scale(${1 + 0.03 * Math.sin(Math.PI * seg(t, T_UN + 0.15, 0.4))})`;
+  // 3) 자물쇠 풀림
+  $("#shackle").style.transform = `translateY(${-16 * eout(seg(t, T_UN, 0.2))}px)`;
+  const dr = seg(t, T_UN + 0.25, 0.45);
+  $("#lock").style.transform = `translateY(${50 * ease(dr)}px)`; $("#lock").style.opacity = 1 - ease(dr);
+  camera($("#cam"), t, [[0, 1, 960, 540], [T_UN, 1, 960, 540], [7, 1.04, 960, 520]]);
 };
 render(0);
 </script></body></html>
