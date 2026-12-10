@@ -8,3 +8,7 @@ body { font-family: "Pretendard", sans-serif; color: var(--ink); -webkit-font-sm
 #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
 .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 #fade { position: absolute; inset: 0; background: var(--bg); pointer-events: none; }
+/* 강조: 글자 뒤에 색 배경이 왼쪽부터 차오르고 글자는 흰색으로 (--fc 색, --k 0~1) */
+.fill { display: inline-block; border-radius: 14px; padding: 0 18px; margin-left: -18px;
+        background: linear-gradient(var(--fc), var(--fc)) no-repeat 0 0 / calc(var(--k, 0) * 100%) 100%; }
+.tag { display: inline-block; padding: 6px 18px 7px; border-radius: 999px; color: #fff; font-weight: 800; white-space: nowrap; }

@@ -31,3 +31,10 @@ function ring(el, w, h, col = "#e5484d", sw = 6) {
     <path d="${d}" pathLength="1" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1" opacity=".9"/></svg>`;
   const p = el.querySelector("path"); return (k) => { p.style.strokeDashoffset = 1 - k; };
 }
+// .fill 요소: k만큼 색 배경이 차오르고, 글자색은 원래 색 → 흰색
+function fillTo(el, k, col) {
+  el.style.setProperty("--k", k);
+  el.style.color = k > 0 ? `color-mix(in srgb, #ffffff ${Math.round(k * 100)}%, ${col})` : col;
+}
+// 꼬리표: 살짝 커지며 나타남
+function pop(el, t, a, d = 0.35) { const u = eout(seg(t, a, d)); el.style.opacity = u; el.style.transform = `scale(${0.8 + 0.2 * u})`; }
