@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="base.css">
 <style>
-  .card { position: absolute; top: 170px; height: 760px; background: #fff; border-radius: 20px; box-shadow: 0 16px 46px rgba(20, 22, 30, .12); }
+  .card { border: 1px solid #e6e7eb; position: absolute; top: 170px; height: 760px; background: #fff; border-radius: 20px; box-shadow: 0 16px 46px rgba(20, 22, 30, .12); }
   .ct { position: absolute; left: 48px; top: 40px; font-size: 32px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
   .ct svg { width: 34px; height: 34px; }
   .big { position: absolute; top: 120px; }
@@ -11,9 +11,9 @@
   .ring { position: absolute; pointer-events: none; }
   .note { position: absolute; font-size: 26px; font-weight: 800; color: #e5484d; opacity: 0; white-space: nowrap; }
   /* 시간 축 */
-  #axis { position: absolute; left: 60px; top: 520px; width: 680px; height: 6px; border-radius: 3px; background: #e3e1da; }
+  #axis { position: absolute; left: 60px; top: 520px; width: 680px; height: 6px; border-radius: 3px; background: #e9eaee; }
   .tk { position: absolute; top: 548px; font-size: 20px; color: var(--mute); font-weight: 600; transform: translateX(-50%); }
-  .tkl { position: absolute; top: 512px; width: 2px; height: 22px; background: #cfccc4; }
+  .tkl { position: absolute; top: 512px; width: 2px; height: 22px; background: #d3d5da; }
   .mk { position: absolute; width: 0; }
   .mk .ln { position: absolute; left: -2px; width: 4px; border-radius: 2px; }
   .mk .dot { position: absolute; left: -11px; width: 22px; height: 22px; border-radius: 11px; border: 4px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
@@ -23,8 +23,8 @@
   #chart { position: absolute; left: 50px; top: 330px; width: 760px; height: 330px; }
   .lv { position: absolute; bottom: 40px; width: 14px; border-radius: 4px 4px 0 0; }
   .gl { position: absolute; bottom: 0; font-size: 19px; font-weight: 700; color: var(--mute); transform: translateX(-50%); }
-  .sep { position: absolute; bottom: 30px; width: 1px; height: 290px; background: #ecebe6; }
-  #base { position: absolute; left: 0; right: 0; bottom: 38px; height: 2px; background: #d9d6ce; }
+  .sep { position: absolute; bottom: 30px; width: 1px; height: 290px; background: #eeeff2; }
+  #base { position: absolute; left: 0; right: 0; bottom: 38px; height: 2px; background: #dcdee3; }
   .lg { position: absolute; top: 300px; font-size: 20px; font-weight: 600; color: var(--mute); display: flex; gap: 22px; }
   .lg i { display: inline-block; width: 16px; height: 16px; border-radius: 4px; margin-right: 8px; vertical-align: -2px; }
   #f19 { position: absolute; left: 50px; top: 690px; font-size: 24px; font-weight: 700; color: var(--ink); opacity: 0; }
@@ -47,7 +47,7 @@
     <div class="big" style="left:470px"><div class="who">AI</div><div class="v num" id="mai2" style="color:var(--ai)">0</div></div>
     <div class="ring" id="r2" style="left:420px;top:136px"></div>
     <div class="note" id="n2" style="left:700px;top:212px">절반</div>
-    <div class="lg" style="left:540px"><span><i style="background:#c9c6bd"></i>사람</span><span><i style="background:var(--ai)"></i>AI</span></div>
+    <div class="lg" style="left:540px"><span><i style="background:#cbced4"></i>사람</span><span><i style="background:var(--ai)"></i>AI</span></div>
     <div id="chart"><div id="base"></div></div>
     <div id="f19">20단계 중 <b>19단계</b>를 사람보다 적게 움직여서 깸</div>
   </div>
@@ -68,7 +68,7 @@ HUM.forEach((h, i) => {
   const gx = i * SPAN + (i >= 7 ? 6 : 0) + (i >= 13 ? 6 : 0) - 8;
   const a = document.createElement("div"), b = document.createElement("div");
   a.className = b.className = "lv"; a.style.left = gx + 4 + "px"; b.style.left = gx + 20 + "px";
-  a.style.background = "#c9c6bd"; b.style.background = "var(--ai)";
+  a.style.background = "#cbced4"; b.style.background = "var(--ai)";
   $("#chart").append(a, b); bars.push([a, b, h, AI[i]]);
 });
 [[0, 7, "LS20"], [7, 13, "FT09"], [13, 20, "VC33"]].forEach(([s, e, n], j) => {

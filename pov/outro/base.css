@@ -1,5 +1,5 @@
 @font-face { font-family: "Pretendard"; src: url("../../common/web/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 100 900; }
-:root { --bg: #f4f3ef; --ink: #17191e; --mute: #8b9099; --line: #dedcd5; --card: #ffffff;
+:root { --bg: #ffffff; --ink: #17191e; --mute: #8b9099; --line: #e3e4e8; --card: #ffffff;
         --human: #e8643a; --human2: #f3a587; --ai: #2f66f3; --ai2: #93b0fa; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
