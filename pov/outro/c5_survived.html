@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  :root { --ok: #17e35c; --red: #e0362b; }
+  /* 미션 원: 그림자 + 위쪽 하이라이트로 살짝 입체감 */
+  .ms { position: absolute; left: 0; top: 0; width: 270px; height: 270px; transform-origin: 50% 50%; opacity: 0; }
+  .ms .disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #fff;
+              box-shadow: 0 22px 44px rgba(20, 24, 34, .22), 0 6px 12px rgba(20, 24, 34, .12); }
+  .ms .disc img { width: 100%; height: 100%; display: block; }
+  .ms .disc:after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+                    background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.34), rgba(255,255,255,0) 46%);
+                    box-shadow: inset 0 -14px 26px rgba(0,0,0,.22), inset 0 0 0 7px rgba(255,255,255,.9); }
+  .ok { position: absolute; right: -10px; bottom: -6px; width: 96px; height: 96px; border-radius: 50%; background: var(--ok);
+        box-shadow: 0 0 0 6px #fff, 0 0 34px rgba(23, 227, 92, .75), 0 8px 18px rgba(0,0,0,.18); opacity: 0; transform-origin: 50% 50%; }
+  .ok svg { position: absolute; inset: 0; }
+  .ok path { fill: none; stroke: #fff; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  /* 내 계정 */
+  #acc { position: absolute; left: 740px; top: 200px; width: 440px; height: 440px; opacity: 0; transform-origin: 50% 50%; }
+  #av { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #000;
+        box-shadow: 0 26px 56px rgba(20, 24, 34, .28), 0 8px 16px rgba(20, 24, 34, .14); }
+  #av img { width: 100%; height: 100%; display: block; }
+  #av:after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 8px rgba(255,255,255,.92); }
+  #ring { position: absolute; left: -46px; top: -46px; width: 532px; height: 532px; overflow: visible; }
+  #ring circle { fill: none; }
+  #lock { position: absolute; left: 115px; top: 268px; width: 210px; height: 250px; transform-origin: 50% 100%; }
+  #shackle { transform-origin: 122px 86px; }
+</style></head>
+<body><div id="stage"><div id="cam">
+  <div id="row"></div>
+  <div id="acc">
+    <svg id="ring" viewBox="0 0 532 532">
+      <circle cx="266" cy="266" r="250" stroke="#eceef1" stroke-width="14"/>
+      <circle id="rv" cx="266" cy="266" r="250" stroke="var(--red)" stroke-width="14" stroke-linecap="round" pathLength="1" stroke-dasharray="1" transform="rotate(-90 266 266)"/>
+    </svg>
+    <div id="av"><img src="assets/account.png"></div>
+    <svg id="lock" viewBox="0 0 160 190">
+      <g id="shackle"><path d="M38 96V62a42 42 0 0 1 84 0v34" fill="none" stroke="#2b2e35" stroke-width="18" stroke-linecap="round"/></g>
+      <rect x="10" y="86" width="140" height="100" rx="20" fill="#17191e"/>
+      <rect x="10" y="86" width="140" height="22" rx="11" fill="#ffffff" opacity=".07"/>
+      <circle cx="80" cy="128" r="13" fill="#f2f3f5"/><path d="M74 132h12l-3 26h-6z" fill="#f2f3f5"/>
+    </svg>
+  </div>
+</div><div id="fade"></div></div>
+<script src="common.js"></script>
+<script>
+window.TOTAL = 7.5;
+// 뒤로 살짝 넘어갔다 돌아오는 바운스
+const back = (v, s = 1.9) => { v = clamp(v); return 1 + (s + 1) * Math.pow(v - 1, 3) + s * Math.pow(v - 1, 2); };
+const N = 5, S0 = 270, G0 = 56, S1 = 132, G1 = 40, Y0 = 540, Y1 = 860;
+const MS = [];
+for (let i = 0; i < N; i++) {
+  const d = document.createElement("div"); d.className = "ms";
+  d.innerHTML = `<div class="disc"><img src="../../results/examples/m${i + 1}_circle.png"></div>
+    <div class="ok"><svg viewBox="0 0 96 96"><path d="M27 50l14 14 29-31" pathLength="1"/></svg></div>`;
+  $("#row").appendChild(d); MS.push(d);
+}
+const cx = (i, S, G) => 960 - ((N * S + (N - 1) * G) / 2) + S / 2 + i * (S + G);
+window.render = (t) => {
+  $("#fade").style.opacity = 1 - ease(t / 0.2);
+  // 1) 미션 원 5개가 하나씩 통통
+  // 3) 그다음 아래로 작게 모이고 가운데에 내 계정
+  const mv = einout(seg(t, 3.0, 0.8));
+  MS.forEach((d, i) => {
+    const a = 0.15 + i * 0.2, u = seg(t, a, 0.55);
+    const x = lerp(cx(i, S0, G0), cx(i, S1, G1), mv), y = lerp(Y0, Y1, mv), s = lerp(1, S1 / S0, mv) * back(u);
+    d.style.opacity = eout(u * 2.5);
+    d.style.transform = `translate(${x - S0 / 2}px, ${y - S0 / 2 + (1 - eout(u)) * 30}px) scale(${s})`;
+    // 2) 형광 체크
+    const c = 1.75 + i * 0.13, ok = d.querySelector(".ok"), k = seg(t, c, 0.4);
+    ok.style.opacity = eout(k * 3); ok.style.transform = `scale(${back(k, 2.4)})`;
+    ok.querySelector("path").style.strokeDashoffset = 1 - eout(seg(t, c + 0.1, 0.3));
+  });
+  // 내 계정: 잠긴 채(흑백) 등장, 빨간 링이 째깍째깍 줄어듦
+  const ap = seg(t, 3.25, 0.6), un = seg(t, 4.7, 0.5);
+  const acc = $("#acc"); acc.style.opacity = eout(ap * 2);
+  const pulse = un > 0 ? 0 : Math.max(0, 1 - ((t - 3.9) % 0.5) / 0.18) * (t > 3.9 ? 1 : 0);
+  const bounce = 1 + 0.05 * Math.sin(Math.PI * seg(t, 5.15, 0.45));
+  acc.style.transform = `translateY(${(1 - eout(ap)) * 40}px) scale(${(0.9 + 0.1 * back(ap)) * bounce})`;
+  $("#av").style.filter = `grayscale(${1 - ease(seg(t, 5.0, 0.5))}) brightness(${lerp(0.72, 1, ease(seg(t, 5.0, 0.5)))})`;
+  const rv = $("#rv");
+  const left = lerp(0.62, 0.12, seg(t, 3.5, 1.25));          // 남은 시간 줄어듦
+  const full = eout(seg(t, 5.05, 0.6));                        // 풀리면 한 바퀴 채워짐
+  rv.style.strokeDashoffset = 1 - lerp(left, 1, full);
+  rv.style.stroke = full > 0 ? `color-mix(in srgb, var(--ok) ${Math.round(Math.min(1, full * 3) * 100)}%, var(--red))` : "var(--red)";
+  rv.style.strokeWidth = 14 + 4 * pulse;
+  $("#ring").style.filter = full > 0 ? `drop-shadow(0 0 ${18 * full}px rgba(23, 227, 92, .6))` : `drop-shadow(0 0 ${10 * pulse}px rgba(224, 54, 43, .55))`;
+  // 자물쇠: 째깍마다 살짝 떨리다가 → 고리가 열리고 → 아래로 떨어지며 사라짐
+  const sh = seg(t, 4.7, 0.3), dr = seg(t, 5.15, 0.55);
+  $("#shackle").style.transform = `translateY(${-26 * eout(sh)}px) rotate(${-28 * eout(seg(t, 4.85, 0.3))}deg)`;
+  const jig = pulse * Math.sin(t * 90) * 2.2;
+  $("#lock").style.transform = `translate(${jig}px, ${120 * Math.pow(dr, 2)}px) rotate(${10 * dr}deg)`;
+  $("#lock").style.opacity = 1 - ease(seg(t, 5.3, 0.4));
+  camera($("#cam"), t, [[0, 1, 960, 540], [4.6, 1, 960, 540], [7.5, 1.05, 960, 500]]);
+};
+render(0);
+</script></body></html>
