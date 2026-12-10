@@ -2,11 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="base.css">
 <style>
-  @font-face { font-family: "JBM"; src: url("../../common/web/fonts/JetBrainsMono-latin.woff2") format("woff2"); font-weight: 100 800; }
-  #cam { height: 3240px; }
-  /* A. 공식 문서 */
-  #doc { border: 1px solid #e6e7eb; position: absolute; left: 330px; top: 190px; width: 1260px; background: #fff; border-radius: 18px;
-         box-shadow: 0 18px 50px rgba(20, 22, 30, .13); padding: 52px 76px 56px; }
+  #doc { border: 1px solid #e6e7eb; position: absolute; left: 330px; top: 0; width: 1260px; background: #fff; border-radius: 18px;
+         box-shadow: 0 18px 50px rgba(20, 22, 30, .13); padding: 52px 76px 56px; transform-origin: 50% 0; }
   .crumb { font-size: 21px; color: #8b9099; font-weight: 500; }
   .crumb b { color: #4b4f57; font-weight: 600; }
   .h1 { margin-top: 26px; font-size: 26px; color: #8b9099; font-weight: 600; }
@@ -14,22 +11,6 @@
   .p { margin-top: 26px; font-size: 33px; line-height: 1.62; color: #2a2d33; font-weight: 450; }
   .hl { font-weight: 650; background: linear-gradient(#ffe07a, #ffe07a) no-repeat 0 75% / calc(var(--k, 0) * 100%) 78%; -webkit-box-decoration-break: clone; box-decoration-break: clone;
          border-radius: 4px; padding: 0 3px; margin: 0 -3px; }
-  #gloss { margin-top: 40px; border-left: 6px solid var(--human); padding: 6px 0 6px 22px; font-size: 30px; font-weight: 700; }
-  #gloss .fill { padding: 0 10px; margin: 0 2px; border-radius: 8px; }
-  #gloss .hl { font-weight: 800; }
-  /* B. 공식 게임 파일 */
-  #bt { position: absolute; top: 1180px; width: 1920px; text-align: center; font-size: 26px; font-weight: 700; color: #6a6e76; letter-spacing: .02em; }
-  .js { border: 1px solid #e6e7eb; position: absolute; top: 1270px; width: 520px; background: #fff; border-radius: 16px; box-shadow: 0 14px 40px rgba(20, 22, 30, .12); overflow: hidden; }
-  .js .hd { height: 64px; display: flex; align-items: center; gap: 14px; padding: 0 22px; border-bottom: 1px solid #eeeff2; font: 600 22px "JBM", monospace; color: #4b4f57; }
-  .js .hd img { width: 40px; height: 40px; border-radius: 6px; image-rendering: pixelated; }
-  .js pre { padding: 22px 24px 26px; font: 500 21.5px/1.75 "JBM", monospace; color: #3c4048; white-space: pre; }
-  .k { color: #9b4dca; } .s { color: #2b8a3e; } .n { color: #1f5fd1; }
-  .sum { position: absolute; top: 1760px; width: 520px; text-align: center; font-size: 30px; color: #6a6e76; font-weight: 600; }
-  .sum b { font-size: 50px; color: var(--ink); font-weight: 800; margin-left: 10px; }
-  .plus { position: absolute; top: 1772px; font-size: 48px; color: #b0b3b9; font-weight: 700; transform: translateX(-50%); }
-  #total { position: absolute; top: 1880px; width: 1920px; text-align: center; font-size: 34px; font-weight: 700; color: #6a6e76; }
-  #total b { font-size: 92px; font-weight: 900; margin-left: 18px; padding: 0 26px 4px; vertical-align: -8px; border-radius: 20px; }
-  /* C. 비교 막대 */
   .row { position: absolute; left: 0; width: 1920px; height: 64px; }
   .lab { position: absolute; right: 1570px; top: 50%; transform: translateY(-50%); text-align: right; white-space: nowrap; }
   .lab b { display: block; font-size: 46px; font-weight: 800; letter-spacing: -0.02em; }
@@ -38,10 +19,8 @@
   .sg { position: absolute; top: 0; height: 64px; border-radius: 6px; }
   .val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 66px; font-weight: 800; white-space: nowrap; }
   .val i { font-style: normal; position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
-  .gl { position: absolute; top: -40px; font-size: 20px; font-weight: 700; color: #8b9099; letter-spacing: .05em; transform: translateX(-50%); }
   #half { position: absolute; left: 0; width: 0; border-left: 4px dashed var(--ink); opacity: 0; }
   .track { position: absolute; left: 380px; width: 1180px; height: 64px; border-radius: 8px; background: #eeeff2; }
-  #ct { position: absolute; top: 2330px; width: 1920px; text-align: center; font-size: 26px; font-weight: 700; color: #6a6e76; }
 </style></head>
 <body><div id="stage"><div id="cam">
   <div id="doc">
@@ -51,51 +30,27 @@
     <div class="p">Human baselines are established through controlled testing where <span class="hl" id="ha">participants play each ARC-AGI-3 game for the first time</span>
       (having never seen the game before). For each game, multiple first-time players are observed, and the upper median human (by fewest actions)
       <span class="hl" id="hb">per level is recorded as the baseline.</span></div>
-    <div id="gloss"><span class="hl" id="g1">처음 해 보는 사람들</span>의 <span class="fill" id="g2" style="--fc:var(--human)">단계별 행동 수</span> = 공식 사람 기준</div>
   </div>
-  <div id="bt">ARC Prize 공식 게임 파일 · baseline_actions</div>
-  <div id="files"></div>
-  <div id="total">사람 공식 기준 합계 <b class="num fill" id="tv" style="--fc:var(--human)">1,431</b></div>
-  <div id="ct">움직인 횟수</div>
-  <div class="track" style="top:2440px"></div><div class="track" style="top:2620px"></div>
-  <div class="row" id="rh" style="top:2440px">
+  <div class="track" style="top:590px"></div><div class="track" style="top:760px"></div>
+  <div class="row" id="rh" style="top:590px">
     <div class="lab"><b>사람</b><span>공식 기록</span></div>
     <div class="bar" id="bh"></div>
     <div class="val num" id="vh" style="color:var(--human)"><i id="vh1"></i></div>
   </div>
-  <div class="row" id="ra" style="top:2620px">
+  <div class="row" id="ra" style="top:760px">
     <div class="lab"><b>AI</b><span>&nbsp;</span></div>
     <div class="bar" id="ba"></div>
     <div class="val num" id="va" style="color:var(--ai)"><i id="va1"></i><i id="va2" style="font-size:120px;opacity:0">½</i><span class="tag" id="hf" style="position:absolute;left:0;top:84px;background:var(--ai);font-size:28px;opacity:0;transform-origin:left center">딱 절반</span></div>
   </div>
   <div id="half"></div>
-  <div id="dim" style="position:absolute;top:2440px;height:64px;background:var(--bg);opacity:0"></div>
+  <div id="dim" style="position:absolute;top:590px;height:64px;background:var(--bg);opacity:0"></div>
 </div><div id="fade"></div></div>
 <script src="common.js"></script>
 <script>
 window.TOTAL = 11;
-// 게임 파일(ARC Prize 공식 메타데이터)의 baseline_actions 와 AI 행동 수
-const G = [["ls20", "ls20-9607627b", "LS20", [22, 123, 73, 84, 96, 192, 186], 428],
-           ["ft09", "ft09-0d8bbf25", "FT09", [43, 12, 23, 28, 65, 37], 75],
-           ["vc33", "vc33-5430563c", "VC33", [7, 18, 44, 61, 131, 34, 152], 218]];
-const HUM = G.map((g) => g[3].reduce((a, b) => a + b)), AI = G.map((g) => g[4]);
-const SH = HUM.reduce((a, b) => a + b), SA = AI.reduce((a, b) => a + b);   // 1431, 721
-const files = [], sums = [];
-G.forEach(([f, id, ti, arr], i) => {
-  const x = 130 + i * 570;
-  const d = document.createElement("div"); d.className = "js"; d.style.left = x + "px";
-  d.innerHTML = `<div class="hd"><img src="assets/${f}.png">${f}.json</div><pre>{
-  <span class="k">"game_id"</span>: <span class="s">"${id}"</span>,
-  <span class="k">"title"</span>: <span class="s">"${ti}"</span>,
-  <span class="k">"baseline_actions"</span>:
-    <span class="hl"><span class="n">[${arr.join(", ")}]</span></span>,
-  ...
-}</pre>`;
-  $("#files").appendChild(d); files.push(d);
-  const s = document.createElement("div"); s.className = "sum"; s.style.left = x + "px"; s.innerHTML = `합계<b class="num">0</b>`;
-  $("#files").appendChild(s); sums.push(s);
-  if (i) { const p = document.createElement("div"); p.className = "plus"; p.textContent = "+"; p.style.left = x - 25 + "px"; $("#files").appendChild(p); }
-});
+// ARC Prize 공식 게임 메타데이터 baseline_actions 합: LS20 776 · FT09 208 · VC33 447 = 1,431 / AI 428 · 75 · 218 = 721
+const HUM = [776, 208, 447], AI = [428, 75, 218];
+const SH = HUM.reduce((a, b) => a + b), SA = AI.reduce((a, b) => a + b);
 const X0 = 380, BW = 1180, PX = BW / SH;
 function build(el, arr, col) {
   let acc = 0; const out = [];
@@ -108,35 +63,30 @@ function build(el, arr, col) {
 const SGH = build($("#bh"), HUM, "var(--human)"), SGA = build($("#ba"), AI, "var(--ai)");
 function fill(sgs, v) { for (const [a, n, d] of sgs) d.style.width = Math.max(0, Math.min(n, v - a) * PX - 3) + "px"; }
 const XH = X0 + SA * PX;
+const DH = $("#doc").offsetHeight, Y0 = (1080 - DH) / 2, S1 = 0.56, Y1 = 64;
 window.render = (t) => {
   $("#fade").style.opacity = 1 - ease(t / 0.25);
-  // A. 공식 문서: 형광펜 두 번 + 한 줄 요약
-  rise($("#doc"), t, 0.0, 0.5, 24);
-  $("#ha").style.setProperty("--k", einout(seg(t, 0.8, 0.8)));
-  $("#hb").style.setProperty("--k", einout(seg(t, 1.8, 0.6)));
-  rise($("#gloss"), t, 2.5, 0.5, 12); $("#g1").style.setProperty("--k", einout(seg(t, 2.9, 0.5))); fillTo($("#g2"), einout(seg(t, 3.2, 0.45)), "var(--human)");
-  // B. 게임 파일: baseline_actions 형광펜 → 게임별 합 → 1,431
-  rise($("#bt"), t, 3.7, 0.4, 10);
-  files.forEach((f, i) => { rise(f, t, 3.8 + i * 0.12, 0.45, 24); f.querySelector(".hl").style.setProperty("--k", einout(seg(t, 4.4 + i * 0.15, 0.45))); });
-  sums.forEach((s, i) => { rise(s, t, 4.9 + i * 0.12, 0.4, 10); s.querySelector("b").textContent = fmt(HUM[i] * eout(seg(t, 4.9 + i * 0.12, 0.5))); });
-  document.querySelectorAll(".plus").forEach((p) => p.style.opacity = eout(seg(t, 5.1, 0.3)));
-  rise($("#total"), t, 5.45, 0.45, 14); fillTo($("#tv"), einout(seg(t, 5.8, 0.45)), "var(--human)");
-  // C. 같은 속도로 차오름 → AI는 절반에서 멈춤 → ½
-  rise($("#ct"), t, 6.2, 0.4, 8);
-  const tk = eout(seg(t, 6.2, 0.4)); document.querySelectorAll(".track").forEach((e) => e.style.opacity = tk);
-  rise($("#rh"), t, 6.2, 0.4); rise($("#ra"), t, 6.3, 0.4);
-  const m = SH * einout(seg(t, 6.6, 1.9)), a = Math.min(SA, m);
+  // 1) 공식 문서를 크게: 형광펜 두 번 (천천히)
+  const ri = eout(seg(t, 0, 0.6)), mv = einout(seg(t, 4.0, 1.0));
+  const y = lerp(Y0 + 24 * (1 - ri), Y1, mv), s = lerp(1, S1, mv);
+  const d = $("#doc"); d.style.opacity = ri; d.style.transform = `translateY(${y}px) scale(${s})`;
+  $("#ha").style.setProperty("--k", einout(seg(t, 0.9, 1.0)));
+  $("#hb").style.setProperty("--k", einout(seg(t, 2.3, 0.8)));
+  // 2) 같은 화면: 문서는 위로 작게(출처), 아래에 막대가 같은 속도로 차오름 → AI는 절반에서 멈춤
+  const tk = eout(seg(t, 4.6, 0.5)); document.querySelectorAll(".track").forEach((e) => e.style.opacity = tk);
+  rise($("#rh"), t, 4.6, 0.5); rise($("#ra"), t, 4.7, 0.5);
+  const m = SH * einout(seg(t, 5.2, 2.8)), a = Math.min(SA, m);
   fill(SGH, m); fill(SGA, a);
   $("#vh").style.left = X0 + m * PX + 28 + "px"; $("#va").style.left = X0 + a * PX + 28 + "px";
   $("#vh1").textContent = fmt(m); $("#va1").textContent = fmt(a);
-  const k = eout(seg(t, 8.7, 0.6)), hl = $("#half");
-  hl.style.left = XH - 2 + "px"; hl.style.top = "2400px"; hl.style.height = 324 * k + "px"; hl.style.opacity = k;
-  const dm = $("#dim"); dm.style.left = XH + 2 + "px"; dm.style.width = X0 + BW - XH + "px"; dm.style.opacity = 0.62 * eout(seg(t, 9.0, 0.5));
-  const s = ease(seg(t, 9.3, 0.5));
-  $("#va1").style.opacity = 1 - s; $("#va2").style.opacity = s; pop($("#hf"), t, 9.8);
-  $("#va2").style.transform = `translateY(-50%) scale(${0.85 + 0.15 * s})`; $("#va1").style.transform = `translateY(-50%) scale(${1 - 0.15 * s})`;
-  camera($("#cam"), t, [[0, 1.0, 960, 510], [3.5, 1.1, 960, 500], [4.1, 1, 960, 1620], [5.9, 1.04, 960, 1640], [6.5, 1, 960, 2610],
-                        [8.6, 1, 960, 2610], [9.8, 1.16, 1010, 2580], [11, 1.19, 1010, 2582]]);
+  // 3) 절반 선 → 나머지 흐리게 → 721 이 ½ 로 → '딱 절반'
+  const k = eout(seg(t, 8.2, 0.6)), hl = $("#half");
+  hl.style.left = XH - 2 + "px"; hl.style.top = 550 + "px"; hl.style.height = 314 * k + "px"; hl.style.opacity = k;
+  const dm = $("#dim"); dm.style.left = XH + 2 + "px"; dm.style.width = X0 + BW - XH + "px"; dm.style.opacity = 0.62 * eout(seg(t, 8.5, 0.5));
+  const u = ease(seg(t, 8.9, 0.5));
+  $("#va1").style.opacity = 1 - u; $("#va2").style.opacity = u; pop($("#hf"), t, 9.4, 0.4);
+  $("#va2").style.transform = `translateY(-50%) scale(${0.85 + 0.15 * u})`; $("#va1").style.transform = `translateY(-50%) scale(${1 - 0.15 * u})`;
+  camera($("#cam"), t, [[0, 1.0, 960, 540], [3.9, 1.04, 960, 540], [5.0, 1, 960, 540], [8.6, 1, 960, 540], [11, 1.1, 1010, 600]]);
 };
 render(0);
 </script></body></html>

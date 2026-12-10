@@ -4,91 +4,69 @@
 <style>
   @font-face { font-family: "SS4"; src: url("../paper/fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
   @font-face { font-family: "JBM"; src: url("../../common/web/fonts/JetBrainsMono-latin.woff2") format("woff2"); font-weight: 100 800; }
-  :root { --red: #d23b2f; }
-  .pp { border: 1px solid #e6e7eb; position: absolute; top: 60px; width: 300px; height: 262px; background: #fff; border-radius: 12px; box-shadow: 0 10px 28px rgba(20, 22, 30, .12); padding: 20px 22px; }
+  :root { --red: #e0362b; }
+  .pp { border: 1px solid #e6e7eb; position: absolute; top: 190px; width: 300px; height: 262px; background: #fff; border-radius: 12px; box-shadow: 0 10px 28px rgba(20, 22, 30, .12); padding: 20px 22px; }
   .pp .sr { font: 600 15px "JBM", monospace; color: #b31b1b; letter-spacing: .01em; }
   .pp .sr.g { color: #4b4f57; }
   .pp .tt { margin-top: 12px; font: 600 21px/1.32 "SS4", serif; color: #1d1f24; }
   .pp .au { position: absolute; left: 22px; bottom: 18px; font-size: 15px; color: #8b9099; }
   .hl { background: linear-gradient(#ffe07a, #ffe07a) no-repeat 0 80% / calc(var(--k, 0) * 100%) 72%; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .ar { position: absolute; top: 334px; width: 300px; text-align: center; }
+  .ar { position: absolute; top: 466px; width: 300px; text-align: center; }
   .ar svg { width: 28px; height: 40px; }
-  #simp { position: absolute; top: 338px; left: 0; width: 1920px; text-align: center; }
-  #simp span { display: inline-block; background: var(--ink); color: #fff; font-size: 21px; font-weight: 700; padding: 6px 18px; border-radius: 999px; }
-  .card { position: absolute; top: 398px; width: 300px; }
-  .img { width: 300px; height: 188px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 26px rgba(20, 22, 30, .15); position: relative; }
+  .card { position: absolute; top: 530px; width: 300px; }
+  .img { width: 300px; height: 210px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 26px rgba(20, 22, 30, .15); position: relative; }
   .img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .nm { margin-top: 12px; text-align: center; font-size: 25px; font-weight: 700; }
-  .tm { margin-top: 8px; text-align: center; opacity: 0; }
-  .tm span { display: inline-block; background: var(--red); color: #fff; font-size: 22px; font-weight: 800; padding: 3px 14px 5px; border-radius: 999px; }
-  .stamp { position: absolute; right: -14px; top: -14px; padding: 4px 16px 6px; border: 4px solid var(--red); border-radius: 10px; color: var(--red);
-           font-size: 32px; font-weight: 900; background: rgba(255, 255, 255, .92); transform: rotate(-9deg); opacity: 0; }
-  #axis { position: absolute; left: 154px; top: 830px; width: 1612px; height: 22px; border-radius: 11px; background: #e9eaee; overflow: hidden; }
-  .sg { position: absolute; top: 0; height: 22px; background: var(--red); }
-  .tk { position: absolute; top: 868px; font-size: 21px; color: var(--mute); font-weight: 600; transform: translateX(-50%); white-space: nowrap; }
-  #tot { position: absolute; top: 742px; transform: translateX(-50%); white-space: nowrap; }
-  #tot b { font-size: 50px; font-weight: 900; margin-left: 0; padding: 2px 22px 6px; }
-  #rest { position: absolute; top: 784px; transform: translateX(-50%); font-size: 26px; font-weight: 700; color: #8b9099; white-space: nowrap; opacity: 0; }
+  .img .sh { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .nm { margin-top: 14px; text-align: center; font-size: 27px; font-weight: 700; }
+  .x { position: absolute; left: 30px; top: -15px; width: 240px; height: 240px; overflow: visible; }
+  .x path { fill: none; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 </style></head>
 <body><div id="stage"><div id="cam">
   <div id="row"></div>
-  <div id="simp"><span>논문 방식 → 단순화해서 재현</span></div>
-  <div id="axis"></div><div id="ticks"></div>
-  <div id="tot"><b class="num fill" id="totb" style="--fc:var(--red)">약 8시간 30분</b></div>
-  <div id="rest">아직 15시간 넘게 남음</div>
 </div><div id="fade"></div></div>
 <script src="common.js"></script>
 <script>
 window.TOTAL = 12;
-// [출처 줄, 제목(형광펜 부분 [[ ]]), 저자, 미션 그림, 이름, 뚫는 데 걸린 시간(분), 표시]
+// [출처 줄, 제목(형광펜 부분 [[ ]]), 저자, 미션 그림, 이름]
 const M = [
-  ["GitHub · lepture/captcha", "captcha — A captcha library that generates audio and [[image CAPTCHAs]]", "lepture", "m1_rect.png", "글자", 224, "3시간 44분", true],
-  ["arXiv:2502.05461 · 2025", "IllusionCAPTCHA: A CAPTCHA based on [[Visual Illusion]]", "Ding et al.", "m2_rect.png", "착시 그림", 120, "약 2시간"],
-  ["arXiv:2601.08516 · 2026", "Robust CAPTCHA Using [[Audio Illusions]] in the Era of Large Language Models", "Ding et al.", "m3_rect.png", "착시 소리", 37, "약 37분"],
-  ["ACM Multimedia 2026", "Invisible in Space, Visible in Time: [[Motion Vision CAPTCHA]] against GUI Agents", "MVCAP", "m4_rect.png", "움직임", 85, "약 1시간 25분"],
-  ["arXiv:2603.24621 · 2026", "[[ARC-AGI-3]]: A New Challenge for Frontier Agentic Intelligence", "ARC Prize Foundation", "m5_rect.png", "퍼즐 게임", 46, "46분"],
+  ["GitHub · lepture/captcha", "captcha — A captcha library that generates audio and [[image CAPTCHAs]]", "lepture", "m1_rect.png", "글자", true],
+  ["arXiv:2502.05461 · 2025", "IllusionCAPTCHA: A CAPTCHA based on [[Visual Illusion]]", "Ding et al.", "m2_rect.png", "착시 그림"],
+  ["arXiv:2601.08516 · 2026", "Robust CAPTCHA Using [[Audio Illusions]] in the Era of Large Language Models", "Ding et al.", "m3_rect.png", "착시 소리"],
+  ["ACM Multimedia 2026", "Invisible in Space, Visible in Time: [[Motion Vision CAPTCHA]] against GUI Agents", "MVCAP", "m4_rect.png", "움직임"],
+  ["arXiv:2603.24621 · 2026", "[[ARC-AGI-3]]: A New Challenge for Frontier Agentic Intelligence", "ARC Prize Foundation", "m5_rect.png", "퍼즐 게임"],
 ];
-const X0 = 154, AW = 1612, DAY = 1440, PX = AW / DAY;
-const P = [], C = [], A = [], S = []; let acc = 0;
-M.forEach(([sr, tt, au, img, nm, min, lab, gh], i) => {
+const X0 = 154, P = [], C = [], A = [];
+const XS = `<svg class="x" viewBox="0 0 240 240">
+  <path d="M40 40L200 200" pathLength="1" stroke="#fff" stroke-width="40"/><path d="M200 40L40 200" pathLength="1" stroke="#fff" stroke-width="40"/>
+  <path d="M40 40L200 200" pathLength="1" stroke="var(--red)" stroke-width="26"/><path d="M200 40L40 200" pathLength="1" stroke="var(--red)" stroke-width="26"/></svg>`;
+M.forEach(([sr, tt, au, img, nm, gh], i) => {
   const x = X0 + i * 328;
   const p = document.createElement("div"); p.className = "pp"; p.style.left = x + "px";
   p.innerHTML = `<div class="sr${gh ? " g" : ""}">${sr}</div><div class="tt">${tt.replace("[[", '<span class="hl">').replace("]]", "</span>")}</div><div class="au">${au}</div>`;
   const a = document.createElement("div"); a.className = "ar"; a.style.left = x + "px";
   a.innerHTML = `<svg viewBox="0 0 28 40"><path d="M14 2v30M5 24l9 10 9-10" fill="none" stroke="#b0b3b9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const c = document.createElement("div"); c.className = "card"; c.style.left = x + "px";
-  c.innerHTML = `<div class="img"><img src="../../results/examples/${img}"><\/div><div class="stamp">뚫림</div><div class="nm">${nm}</div><div class="tm"><span>${lab}</span></div>`;
+  c.innerHTML = `<div class="img"><img src="../../results/examples/${img}"><div class="sh"></div></div><div class="nm">${nm}</div>${XS}`;
   $("#row").append(p, a, c); P.push(p); A.push(a); C.push(c);
-  const s = document.createElement("div"); s.className = "sg"; s.style.left = acc * PX + "px"; s.style.opacity = [1, 0.8, 1, 0.8, 1][i];
-  $("#axis").appendChild(s); S.push([acc, min, s]); acc += min;
 });
-const SUM = acc;   // 512분
-[[0, "0"], [360, "6시간"], [720, "12시간"], [1080, "18시간"], [1440, "24시간"]].forEach(([m, l]) => {
-  const big = m === 1440 ? ";color:var(--ink);font-size:28px;font-weight:800;top:864px" : "";
-  $("#ticks").insertAdjacentHTML("beforeend", `<div class="tk" style="left:${X0 + m * PX}px${big}">${l}</div>`);
-});
-$("#tot").style.left = X0 + SUM * PX + "px";
-$("#rest").style.left = X0 + (SUM + (DAY - SUM) / 2) * PX + "px";
 window.render = (t) => {
   $("#fade").style.opacity = 1 - ease(t / 0.25);
-  // 논문(출처) → 형광펜 → 단순화 → 우리 미션
+  // 논문(출처) → 형광펜 → 우리 미션
   P.forEach((p, i) => { rise(p, t, 0.1 + i * 0.12, 0.45, 20); p.querySelector(".hl").style.setProperty("--k", einout(seg(t, 1.0 + i * 0.28, 0.5))); });
   A[2].style.display = "none";
   A.forEach((a, i) => { const k = eout(seg(t, 2.9 + i * 0.06, 0.4)); a.style.opacity = k; a.style.transform = `translateY(${(k - 1) * 12}px)`; });
-  rise($("#simp"), t, 3.0, 0.4, 8);
-  C.forEach((c, i) => rise(c, t, 3.2 + i * 0.1, 0.45, 20));
-  const ax = eout(seg(t, 4.4, 0.5)); $("#axis").style.opacity = ax; $("#ticks").style.opacity = ax;
-  // 24시간 막대: 미션 순서대로 걸린 시간만큼 (5.0~9.0초)
-  const m = SUM * seg(t, 5.0, 4.0);
-  S.forEach(([a, n, s], i) => {
-    s.style.width = Math.max(0, Math.min(n, m - a)) * PX + "px";
-    const u = seg(t, 5.0 + 4.0 * (a + n) / SUM, 0.28), st = C[i].querySelector(".stamp");
-    st.style.opacity = ease(u * 1.6); st.style.transform = `rotate(-9deg) scale(${1.35 - 0.35 * eout(u)})`;
-    C[i].querySelector(".tm").style.opacity = eout(u * 1.3);
+  C.forEach((c, i) => rise(c, t, 3.1 + i * 0.1, 0.45, 20));
+  // 하나씩 큰 X
+  C.forEach((c, i) => {
+    const a = 5.0 + i * 1.15, ps = c.querySelectorAll(".x path");
+    const k1 = eout(seg(t, a, 0.2)), k2 = eout(seg(t, a + 0.17, 0.2));
+    ps[0].style.strokeDashoffset = ps[2].style.strokeDashoffset = 1 - k1;
+    ps[1].style.strokeDashoffset = ps[3].style.strokeDashoffset = 1 - k2;
+    c.querySelector(".sh").style.opacity = 0.45 * ease(seg(t, a, 0.4));
+    const b = Math.sin(Math.PI * seg(t, a + 0.3, 0.25));
+    c.querySelector(".x").style.transform = `scale(${1 + 0.06 * b})`;
   });
-  rise($("#tot"), t, 9.2, 0.45, 10); $("#tot").style.transform += " translateX(-50%)";
-  fillTo($("#totb"), einout(seg(t, 9.6, 0.5)), "var(--red)"); $("#rest").style.opacity = eout(seg(t, 10.0, 0.5));
-  camera($("#cam"), t, [[0, 1.14, 960, 250], [2.7, 1.16, 960, 255], [4.2, 1, 960, 520], [9.1, 1, 960, 530], [10.3, 1.08, 960, 560], [12, 1.1, 960, 562]]);
+  camera($("#cam"), t, [[0, 1.14, 960, 330], [2.6, 1.16, 960, 335], [4.1, 1, 960, 485], [10.3, 1, 960, 485], [12, 1.05, 960, 500]]);
 };
 render(0);
 </script></body></html>
