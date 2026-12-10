@@ -19,6 +19,10 @@
   #hr { position: absolute; left: 0; top: -310px; transform: translateX(-50%); font-size: 30px; font-weight: 800; color: var(--ink); white-space: nowrap; }
   #lock { position: absolute; left: -62px; top: 96px; width: 124px; height: 150px; overflow: visible; }
   #shackle { transform-origin: 86px 60px; }
+  #rip { position: absolute; left: -238px; top: -238px; width: 476px; height: 476px; border-radius: 50%; border: 5px solid var(--ok); opacity: 0; }
+  #big { position: absolute; left: 82px; top: 82px; width: 124px; height: 124px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 9px #fff, 0 10px 24px rgba(20,24,34,.18); opacity: 0; }
+  #big svg { position: absolute; inset: 0; }
+  #big path { fill: none; stroke: #fff; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 </style></head>
 <body><div id="stage"><div id="cam">
   <div id="row"></div>
@@ -29,12 +33,14 @@
               stroke-dasharray="1 1" transform="translate(500 0) scale(-1 1) rotate(-90 250 250)"/>
     </svg>
     <div id="av"><img src="assets/account.png"></div>
+    <div id="rip"></div>
     <div id="hr">24시간</div>
     <svg id="lock" viewBox="0 0 124 150">
       <g id="shackle"><path d="M38 70V44a24 24 0 0 1 48 0v26" fill="none" stroke="#17191e" stroke-width="13" stroke-linecap="round"/></g>
       <rect x="10" y="62" width="104" height="82" rx="16" fill="#17191e"/>
       <circle cx="62" cy="97" r="9" fill="#fff"/><path d="M58 100h8l-2 18h-4z" fill="#fff"/>
     </svg>
+    <div id="big"><svg viewBox="0 0 124 124"><path d="M35 64l18 18 37-40" pathLength="1"/></svg></div>
   </div>
 </div><div id="fade"></div></div>
 <script src="common.js"></script>
@@ -73,12 +79,17 @@ window.render = (t) => {
   const arc = $("#arc"); arc.style.strokeDasharray = `${left} 1`;
   arc.style.stroke = g > 0.5 ? "var(--ok)" : "var(--red)";
   $("#av").style.filter = `grayscale(${1 - g})`;
-  $("#av").style.transform = `scale(${1 + 0.03 * Math.sin(Math.PI * seg(t, T_UN + 0.15, 0.4))})`;
+  $("#av").style.transform = `scale(${1 + 0.07 * Math.sin(Math.PI * seg(t, T_UN + 0.15, 0.45))})`;
+  // 살아남음: 링 한 번 퍼짐 + 큰 체크
+  const r = seg(t, T_UN + 0.2, 0.8); $("#rip").style.opacity = r > 0 ? 0.7 * (1 - r) : 0; $("#rip").style.transform = `scale(${1 + 0.45 * eout(r)})`;
+  const b = seg(t, T_UN + 0.4, 0.4), big = $("#big");
+  big.style.opacity = eout(b * 3); big.style.transform = `scale(${back(b, 2)})`;
+  big.querySelector("path").style.strokeDashoffset = 1 - eout(seg(t, T_UN + 0.5, 0.3));
   // 3) 자물쇠 풀림
   $("#shackle").style.transform = `translateY(${-16 * eout(seg(t, T_UN, 0.2))}px)`;
   const dr = seg(t, T_UN + 0.25, 0.45);
   $("#lock").style.transform = `translateY(${50 * ease(dr)}px)`; $("#lock").style.opacity = 1 - ease(dr);
-  camera($("#cam"), t, [[0, 1, 960, 540], [T_UN, 1, 960, 540], [7, 1.04, 960, 520]]);
+  camera($("#cam"), t, [[0, 1, 960, 540], [T_UN, 1, 960, 540], [T_UN + 0.3, 1.04, 960, 525], [7, 1.12, 960, 500]]);
 };
 render(0);
 </script></body></html>
