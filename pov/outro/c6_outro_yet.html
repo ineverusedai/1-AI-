@@ -2,21 +2,21 @@
 <html lang="ko"><head><meta charset="utf-8">
 <link rel="stylesheet" href="base.css">
 <style>
-  :root { --bg: #000; --edge: #6f98ff; }
+  :root { --bg: #000; --edge: #ff3b2f; }
   html, body, #stage { background: #000; }
   #fade { background: #000; }
   /* 미션 원 */
-  .ms { position: absolute; left: 0; top: 0; width: 160px; height: 160px; border-radius: 50%; overflow: hidden; opacity: 0;
+  .ms { position: absolute; left: 0; top: 0; width: 210px; height: 210px; border-radius: 50%; overflow: hidden; opacity: 0;
         box-shadow: 0 0 0 2px rgba(255,255,255,.22); }
   .ms img { width: 100%; height: 100%; display: block; }
   /* AI 영역 (왼쪽에서 밀려옴) — 원 위에 덮여서 삼킨 원은 파랗게 가라앉음 */
   #fill { position: absolute; left: -40px; top: -400px; height: 1880px; width: 0;
-          background: linear-gradient(to right, rgba(47,102,243,0.02), rgba(47,102,243,0.10) 70%, rgba(47,102,243,0.22)); }
+          background: linear-gradient(to right, rgba(120,6,6,0.10), rgba(150,12,10,0.24) 65%, rgba(190,20,16,0.42)); }
   #edge { position: absolute; top: -400px; width: 3px; height: 1880px; background: var(--edge); margin-left: -1.5px;
-          box-shadow: 0 0 14px rgba(90,135,255,.45); }
-  #ai { position: absolute; left: 150px; top: 506px; font-size: 30px; font-weight: 800; color: var(--edge); letter-spacing: .04em; opacity: 0; }
+          box-shadow: 0 0 22px rgba(255,40,30,.55); }
+  #ai { position: absolute; left: 0; top: 540px; transform: translate(-50%, -54%); font-size: 170px; font-weight: 900; color: #e0291f; letter-spacing: -0.02em; opacity: 0; }
   /* 시계 */
-  #clk { position: absolute; top: 210px; width: 84px; height: 84px; margin-left: -42px; opacity: 0; overflow: visible; }
+  #clk { position: absolute; top: 170px; width: 124px; height: 124px; margin-left: -62px; opacity: 0; overflow: visible; }
   #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 55% 50%, rgba(0,0,0,0) 45%, rgba(0,0,0,.65) 100%); }
 </style></head>
 <body><div id="stage"><div id="cam">
@@ -25,25 +25,25 @@
   <div id="edge"></div>
   <div id="ai">AI</div>
   <svg id="clk" viewBox="0 0 84 84">
-    <circle cx="42" cy="42" r="36" fill="#000" stroke="#c9d6ff" stroke-width="3"/>
-    <line id="hh" x1="42" y1="42" x2="42" y2="24" stroke="#c9d6ff" stroke-width="4" stroke-linecap="round"/>
-    <line id="mh" x1="42" y1="42" x2="42" y2="14" stroke="#c9d6ff" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="42" cy="42" r="3.5" fill="#c9d6ff"/>
+    <circle cx="42" cy="42" r="36" fill="#000" stroke="#ffb0a8" stroke-width="3"/>
+    <line id="hh" x1="42" y1="42" x2="42" y2="24" stroke="#ffb0a8" stroke-width="4" stroke-linecap="round"/>
+    <line id="mh" x1="42" y1="42" x2="42" y2="14" stroke="#ffb0a8" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="42" cy="42" r="3.5" fill="#ffb0a8"/>
   </svg>
 </div><div id="vig"></div><div id="fade"></div></div>
 <script src="common.js"></script>
 <script>
 window.TOTAL = 11;
-const N = 5, SZ = 160, Y = 540;
-const X0 = (i) => 960 + (i - 2) * 215;         // 처음: 가운데
-const X1 = (i) => 1000 + i * 180;              // 비켜난 뒤: 오른쪽 어둠 속
+const N = 5, SZ = 210, Y = 540;
+const X0 = (i) => 960 + (i - 2) * 250;         // 처음: 가운데
+const X1 = (i) => 820 + i * 235;              // 비켜난 뒤: 오른쪽 어둠 속
 const MS = [];
 for (let i = 0; i < N; i++) {
   const d = document.createElement("div"); d.className = "ms";
   d.innerHTML = `<img src="../../results/examples/m${i + 1}_circle.png">`;
   $("#row").appendChild(d); MS.push(d);
 }
-const E1 = 870;                                // 처음 멈추는 경계 (원 바로 앞)
+const E1 = 665;                                // 처음 멈추는 경계 (원 바로 앞)
 window.render = (t) => {
   // 끝: 검게 어두워짐
   $("#fade").style.opacity = Math.max(1 - ease(t / 0.6), ease(seg(t, 10.3, 0.7)));
@@ -55,7 +55,8 @@ window.render = (t) => {
   const ex = t < 7.2 ? E1 * einout(seg(t, 2.1, 1.8)) : lerp(E1, 2060, stepped);
   $("#fill").style.width = Math.max(0, ex + 40) + "px";
   $("#edge").style.left = ex + "px"; $("#edge").style.opacity = ex > 2 ? 1 : 0;
-  $("#ai").style.opacity = 0.85 * ease(seg(t, 3.2, 0.8)) * (1 - ease(seg(t, 7.0, 0.6)));
+  $("#ai").style.opacity = ease(seg(t, 3.0, 0.9)); const up = einout(seg(t, 6.7, 0.6));
+  $("#ai").style.left = Math.min(1660, ex - lerp(330, 230, up)) + "px"; $("#ai").style.top = lerp(540, 290, up) + "px";
   MS.forEach((d, i) => {
     const u = ease(seg(t, 0.25 + i * 0.22, 0.9));
     const x = lerp(X0(i), X1(i), mv);
@@ -69,7 +70,7 @@ window.render = (t) => {
   const hrs = 4 * ease(seg(t, 7.2, 3.0));
   $("#mh").setAttribute("transform", `rotate(${hrs * 360} 42 42)`); $("#hh").setAttribute("transform", `rotate(${hrs * 30} 42 42)`);
   // 카메라: 천천히. 경계 쪽으로 다가갔다가 → 밀려나는 걸 따라감 → 빠짐
-  camera($("#cam"), t, [[0, 1.06, 960, 545], [2.0, 1.0, 960, 540], [4.3, 1.0, 960, 540], [7.0, 1.1, 1010, 540], [10.2, 1.04, 1180, 540], [11, 1.02, 1150, 540]]);
+  camera($("#cam"), t, [[0, 1.06, 960, 545], [2.0, 1.0, 960, 540], [4.3, 1.0, 960, 540], [7.0, 1.04, 950, 520], [10.2, 1.02, 1000, 520], [11, 1.02, 1000, 520]]);
 };
 render(0);
 </script></body></html>
