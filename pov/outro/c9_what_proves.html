@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="dark.css">
+<style>
+  .cb.s { width: 280px; height: 84px; }
+  .cb.s .bx { left: 24px; top: 21px; width: 42px; height: 42px; }
+  .cb.s .ln { position: absolute; left: 88px; top: 36px; width: 150px; height: 12px; border-radius: 6px; background: #2a2a31; }
+  #me { left: 510px; top: 430px; width: 900px; height: 220px; opacity: 0; }
+  #me .bx { left: 64px; top: 66px; width: 88px; height: 88px; }
+  #me .tx { position: absolute; left: 196px; top: 50%; transform: translateY(-52%); font-size: 52px; font-weight: 500; color: #e4e4ea; }
+</style></head>
+<body><div id="stage"><div id="heat"></div><div id="cam">
+  <div id="grid"></div>
+  <div class="cb" id="me"><div class="bx" id="mbx"></div><div class="tx">로봇이 아닙니다</div></div>
+</div><div id="vig"></div><div id="fade"></div></div>
+<script src="common.js"></script>
+<script>
+window.TOTAL = 6;
+const C = 5, R = 5, W = 280, H = 84, GX = 40, GY = 32;
+const x0 = 960 - (C * W + (C - 1) * GX) / 2, y0 = 540 - (R * H + (R - 1) * GY) / 2;
+const cells = [];
+for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+  const d = document.createElement("div"); d.className = "cb s";
+  d.style.left = x0 + c * (W + GX) + "px"; d.style.top = y0 + r * (H + GY) + "px";
+  const mine = r === 2 && c === 2;
+  d.innerHTML = `<div class="bx"><svg viewBox="0 0 42 42"><path class="chk" d="M10 22l7 7 15-16" pathLength="1" stroke="#fff" stroke-width="5"/></svg></div><div class="ln"></div>`;
+  $("#grid").appendChild(d);
+  // 파바박: 무작위에 가까운 순서
+  const order = ((r * 7 + c * 11) % 25) / 25;
+  cells.push({ d, mine, a: 0.35 + order * 1.7, dist: Math.hypot(c - 2, r - 2) });
+}
+window.render = (t) => {
+  $("#fade").style.opacity = Math.max(1 - ease(t / 0.35), ease(seg(t, 5.5, 0.5)));
+  // 1) AI가 전부 통과: 빨간 체크가 파바박 (가운데 하나만 빈칸)
+  const out = ease(seg(t, 2.6, 0.7));
+  cells.forEach(({ d, mine, a, dist }) => {
+    const ap = eout(seg(t, 0.05 + dist * 0.06, 0.35));
+    d.style.opacity = ap * (mine ? 1 : 1 - out);
+    d.style.transform = `scale(${0.92 + 0.08 * ap})`;
+    if (mine) return;
+    const k = seg(t, a, 0.18), bx = d.querySelector(".bx");
+    bx.style.background = k > 0 ? "var(--red)" : "#1a1a1e"; bx.style.borderColor = k > 0 ? "var(--red)" : "#b9b9c2";
+    bx.style.transform = `scale(${1 + 0.18 * Math.sin(Math.PI * k)})`;
+    d.querySelector(".chk").style.strokeDashoffset = 1 - eout(seg(t, a + 0.04, 0.16));
+  });
+  // 2) 빈칸 하나 → 크게 (여러분의 칸)
+  const mine = cells.find((c) => c.mine).d, z = einout(seg(t, 2.7, 0.9));
+  mine.style.opacity = 1 - ease(seg(t, 3.0, 0.4));
+  const me = $("#me"); me.style.opacity = ease(seg(t, 3.0, 0.4));
+  me.style.transform = `scale(${lerp(0.4, 1, z)})`;
+  const br = 0.5 + 0.5 * Math.cos(Math.max(0, t - 3.8) * 4.2);
+  $("#mbx").style.borderColor = `color-mix(in srgb, #ffffff ${Math.round(br * 100)}%, #55555e)`;
+  camera($("#cam"), t, [[0, 1.0, 960, 540], [2.6, 1.0, 960, 540], [6, 1.1, 820, 540]]);
+};
+render(0);
+</script></body></html>

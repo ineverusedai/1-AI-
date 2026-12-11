@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="dark.css">
+<style>
+  #card { left: 510px; top: 430px; width: 900px; height: 220px; opacity: 0; }
+  #card .bx { left: 64px; top: 66px; width: 88px; height: 88px; }
+  #card .tx { position: absolute; left: 196px; top: 50%; transform: translateY(-52%); font-size: 52px; font-weight: 500; color: #e4e4ea; }
+  #spin { position: absolute; left: 54px; top: 56px; width: 108px; height: 108px; opacity: 0; }
+  #cur { position: absolute; left: 0; top: 0; width: 46px; height: 60px; opacity: 0; }
+</style></head>
+<body><div id="stage"><div id="heat"></div><div id="cam">
+  <div class="cb" id="card"><div class="bx" id="bx"></div><div class="tx">로봇이 아닙니다</div>
+    <svg id="spin" viewBox="0 0 88 88"><circle cx="44" cy="44" r="32" fill="none" stroke="#2c2c33" stroke-width="8"/>
+      <circle id="sa" cx="44" cy="44" r="32" fill="none" stroke="#d9d9df" stroke-width="8" stroke-linecap="round" pathLength="1" stroke-dasharray="0.28 1"/></svg>
+  </div>
+  <svg id="cur" viewBox="0 0 46 60"><path d="M4 3v45l12-11 8 19 8-4-8-18h17z" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg>
+</div><div id="vig"></div><div id="fade"></div></div>
+<script src="common.js"></script>
+<script>
+window.TOTAL = 4;
+window.render = (t) => {
+  $("#fade").style.opacity = Math.max(1 - ease(t / 0.4), ease(seg(t, 3.55, 0.45)));
+  const c = eout(seg(t, 0.1, 0.7)); $("#card").style.opacity = c; $("#card").style.transform = `translateY(${(1 - c) * 20}px)`;
+  // 커서가 와서 클릭
+  const m = einout(seg(t, 0.5, 0.75)), cl = Math.sin(Math.PI * seg(t, 1.3, 0.2));
+  const cur = $("#cur"); cur.style.opacity = ease(seg(t, 0.45, 0.3)) * (1 - ease(seg(t, 1.9, 0.4)));
+  cur.style.transform = `translate(${lerp(1300, 622, m)}px, ${lerp(860, 546, m)}px) scale(${1 - 0.12 * cl})`;
+  $("#bx").style.borderColor = cl > 0 ? "#ffffff" : "#b9b9c2";
+  // 로딩만 끝없이 돎 (체크는 끝내 안 됨)
+  const s = ease(seg(t, 1.45, 0.25));
+  $("#bx").style.opacity = 1 - s; $("#spin").style.opacity = s;
+  const r = (t - 1.45) * 400; $("#sa").setAttribute("transform", `rotate(${r - 90} 44 44)`);
+  $("#sa").style.strokeDasharray = `${0.18 + 0.14 * Math.sin(t * 4)} 1`;
+  camera($("#cam"), t, [[0, 1.0, 960, 540], [1.4, 1.0, 960, 540], [4, 1.12, 800, 540]]);
+};
+render(0);
+</script></body></html>

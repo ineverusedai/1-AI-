@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="dark.css">
+<style>
+  #acc { position: absolute; left: 960px; top: 520px; width: 0; height: 0; }
+  #ring { position: absolute; left: -250px; top: -250px; width: 500px; height: 500px; }
+  #av { position: absolute; left: -200px; top: -200px; width: 400px; height: 400px; border-radius: 50%; overflow: hidden; background: #000;
+        box-shadow: 0 0 0 2px rgba(255,255,255,.12); }
+  #av img { width: 100%; height: 100%; display: block; }
+  #big { position: absolute; left: 82px; top: 82px; width: 124px; height: 124px; border-radius: 50%; box-shadow: 0 0 0 9px #000; }
+  #big svg { position: absolute; inset: 0; }
+</style></head>
+<body><div id="stage"><div id="heat"></div><div id="cam">
+  <div id="acc">
+    <svg id="ring" viewBox="0 0 500 500">
+      <circle cx="250" cy="250" r="238" fill="none" stroke="#1d1d22" stroke-width="12"/>
+      <circle id="arc" cx="250" cy="250" r="238" fill="none" stroke="var(--ok)" stroke-width="12" stroke-linecap="round" pathLength="1"
+              stroke-dasharray="0.62 1" transform="translate(500 0) scale(-1 1) rotate(-90 250 250)"/>
+    </svg>
+    <div id="av"><img src="assets/account.png"></div>
+    <div id="big"><svg viewBox="0 0 124 124"><path class="chk" id="ck" d="M35 64l18 18 37-40" pathLength="1" stroke="#fff" stroke-width="15"/></svg></div>
+  </div>
+</div><div id="vig"></div><div id="fade"></div></div>
+<script src="common.js"></script>
+<script>
+window.TOTAL = 5;
+window.render = (t) => {
+  $("#fade").style.opacity = Math.max(1 - ease(t / 0.5), ease(seg(t, 4.5, 0.5)));
+  // 살아남은 상태(초록 링 + 체크) → 링이 꺼지고 체크가 거꾸로 지워짐 → 빈 회색 원
+  const off = ease(seg(t, 1.8, 0.8));
+  $("#arc").style.strokeDasharray = `${0.62 * (1 - off)} 1`;
+  $("#arc").style.opacity = 1 - off;
+  $("#ck").style.strokeDashoffset = einout(seg(t, 2.1, 0.7));
+  const g = ease(seg(t, 2.3, 0.7));
+  $("#big").style.background = `color-mix(in srgb, #2a2a30 ${Math.round(g * 100)}%, var(--ok))`;
+  $("#big").style.boxShadow = `0 0 0 9px #000, inset 0 0 0 ${4 * g}px #4a4a52`;
+  $("#av").style.filter = `grayscale(${0.8 * ease(seg(t, 2.6, 1.2))}) brightness(${1 - 0.35 * ease(seg(t, 2.6, 1.4))})`;
+  camera($("#cam"), t, [[0, 1.0, 960, 540], [1.8, 1.02, 960, 540], [5, 1.12, 990, 560]]);
+};
+render(0);
+</script></body></html>

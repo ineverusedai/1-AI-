@@ -1,0 +1,13 @@
+/* 아웃트로 어두운 장면 공통 */
+:root { --bg: #000; --red: #e0362b; --ok: #1db954; }
+html, body, #stage { background: #000; }
+#fade { background: #000; }
+#vig { position: absolute; inset: 0; pointer-events: none;
+       background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 40%, rgba(0,0,0,.7) 100%); }
+#heat { position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(ellipse at 50% 115%, rgba(150,14,10,.38), rgba(0,0,0,0) 62%); }
+/* 체크박스 카드 (로고 없는 일반 '로봇이 아닙니다' 칸) */
+.cb { position: absolute; background: #121215; border: 2px solid #2a2a31; border-radius: 12px; }
+.cb .bx { position: absolute; border: 3px solid #b9b9c2; border-radius: 6px; background: #1a1a1e; }
+.cb .bx svg { position: absolute; inset: -3px; overflow: visible; }
+.chk { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
