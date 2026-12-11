@@ -44,33 +44,50 @@ for (let i = 0; i < N; i++) {
   $("#row").appendChild(d); MS.push(d);
 }
 const E1 = 665;                                // 처음 멈추는 경계 (원 바로 앞)
+const T7 = 7.2, BEAT = 0.52;                   // 원 하나 먹는 간격
+const PE = [...Array(N)].map((_, k) => X1(k) + SZ / 2 + 12);   // 원 k 를 다 덮는 경계 위치
+const eatT = (k) => T7 + k * BEAT + 0.28;       // 원 k 가 빨려 들어가기 시작
 window.render = (t) => {
-  // 끝: 검게 어두워짐
-  $("#fade").style.opacity = Math.max(1 - ease(t / 0.6), ease(seg(t, 10.3, 0.7)));
-  // 1) 어둠 속에서 미션 원이 천천히 떠오름 → 2) 오른쪽으로 비켜남
+  $("#fade").style.opacity = Math.max(1 - ease(t / 0.6), ease(seg(t, 10.45, 0.55)));
   const mv = einout(seg(t, 2.0, 1.4));
-  // 4) 경계가 밀고 나감 (원마다 살짝 멈칫)
-  const sw = seg(t, 7.2, 3.0);
-  const stepped = (() => { const k = sw * 5, j = Math.floor(k), f = k - j; return Math.min(1, (j + einout(f)) / 5); })();
-  const ex = t < 7.2 ? E1 * einout(seg(t, 2.1, 1.8)) : lerp(E1, 2060, stepped);
+  // 경계: 원 하나씩 툭툭 덮침 → 마지막엔 화면 끝까지
+  let ex = E1 * einout(seg(t, 2.1, 1.8));
+  if (t >= T7) {
+    ex = E1;
+    for (let k = 0; k < N; k++) ex = lerp(ex, PE[k], einout(seg(t, T7 + k * BEAT, 0.3)));
+    ex = lerp(ex, 2100, einout(seg(t, T7 + N * BEAT + 0.15, 0.6)));
+  }
   $("#fill").style.width = Math.max(0, ex + 40) + "px";
   $("#edge").style.left = ex + "px"; $("#edge").style.opacity = ex > 2 ? 1 : 0;
-  $("#ai").style.opacity = ease(seg(t, 3.0, 0.9)); const up = einout(seg(t, 6.7, 0.6));
-  $("#ai").style.left = Math.min(1660, ex - lerp(330, 230, up)) + "px"; $("#ai").style.top = lerp(540, 290, up) + "px";
+  // 먹은 양 n (0~5): 원이 빨려 들어갈 때마다 1씩
+  let n = 0, punch = 0;
+  for (let k = 0; k < N; k++) { n += ease(seg(t, eatT(k), 0.3)); punch += Math.sin(Math.PI * seg(t, eatT(k) + 0.22, 0.28)); }
+  const g = n / N;
+  $("#fill").style.filter = `brightness(${1 + 0.9 * g}) saturate(${1 + 0.3 * g})`;
+  // AI: 먹을수록 커지고 가운데로
+  const up = einout(seg(t, 6.7, 0.6));
+  const ax = lerp(Math.min(1660, ex - lerp(330, 230, up)), 980, ease(g)), ay = lerp(lerp(540, 290, up), 520, ease(g));
+  const as = (1 + 2.2 * g) * (1 + 0.07 * punch);
+  const ai = $("#ai"); ai.style.opacity = ease(seg(t, 3.0, 0.9));
+  ai.style.left = ax + "px"; ai.style.top = ay + "px"; ai.style.transform = `translate(-50%, -54%) scale(${as})`;
+  ai.style.textShadow = `0 0 ${40 * g}px rgba(255, 30, 20, ${0.5 * g})`;
   MS.forEach((d, i) => {
     const u = ease(seg(t, 0.25 + i * 0.22, 0.9));
-    const x = lerp(X0(i), X1(i), mv);
-    const eaten = ease(clamp((ex - (x - SZ / 2)) / SZ));          // 경계가 원을 지나간 정도
-    d.style.opacity = u * lerp(1, 0.55, eaten);
-    d.style.transform = `translate(${x - SZ / 2}px, ${Y - SZ / 2 + (1 - u) * 14}px) scale(${lerp(1, 0.92, eaten)})`;
-    d.style.filter = `grayscale(${lerp(0.15, 1, eaten)}) brightness(${lerp(0.92, 0.55, eaten)})`;
+    let x = lerp(X0(i), X1(i), mv), y = Y + (1 - u) * 14;
+    const covered = ease(clamp((ex - (x - SZ / 2)) / SZ));
+    const e = einout(seg(t, eatT(i), 0.38));                     // 빨려 들어감
+    x = lerp(x, ax, e); y = lerp(y, ay, e);
+    d.style.opacity = u * lerp(1, 0.7, covered) * (1 - ease(seg(t, eatT(i) + 0.15, 0.23)));
+    d.style.transform = `translate(${x - SZ / 2}px, ${y - SZ / 2}px) scale(${lerp(1, 0.94, covered) * (1 - 0.85 * e)})`;
+    d.style.filter = `grayscale(${lerp(0.15, 1, covered)}) brightness(${lerp(0.92, 0.6, covered)})`;
   });
   // 시계: 경계 위에서 몇 시간이 빠르게 지나감
-  const ck = $("#clk"); ck.style.left = ex + "px"; ck.style.opacity = ease(seg(t, 6.9, 0.4)) * (1 - ease(seg(t, 10.0, 0.4)));
-  const hrs = 4 * ease(seg(t, 7.2, 3.0));
+  const ck = $("#clk"); ck.style.left = ex + "px"; ck.style.opacity = ease(seg(t, 6.9, 0.4)) * (1 - ease(seg(t, 9.6, 0.3)));
+  const hrs = 4 * ease(seg(t, T7, 2.8));
   $("#mh").setAttribute("transform", `rotate(${hrs * 360} 42 42)`); $("#hh").setAttribute("transform", `rotate(${hrs * 30} 42 42)`);
-  // 카메라: 천천히. 경계 쪽으로 다가갔다가 → 밀려나는 걸 따라감 → 빠짐
-  camera($("#cam"), t, [[0, 1.06, 960, 545], [2.0, 1.0, 960, 540], [4.3, 1.0, 960, 540], [7.0, 1.04, 950, 520], [10.2, 1.02, 1000, 520], [11, 1.02, 1000, 520]]);
+  // 먹을 때마다 화면이 살짝 쿵
+  $("#stage").style.transform = `scale(${1 + 0.012 * punch})`;
+  camera($("#cam"), t, [[0, 1.06, 960, 545], [2.0, 1.0, 960, 540], [4.3, 1.0, 960, 540], [7.0, 1.04, 950, 520], [10.0, 1.0, 980, 520], [11, 1.03, 980, 520]]);
 };
 render(0);
 </script></body></html>
