@@ -3,16 +3,17 @@
 <style>
   @font-face { font-family: "P"; src: url("../../common/web/fonts/PretendardVariable.woff2") format("woff2"); font-weight: 100 900; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: 2732px; height: 2048px; background: #fff; overflow: hidden; }
+  html, body { width: 2732px; height: 1537px; background: #fff; overflow: hidden; }
   body { font-family: Inter, "P", sans-serif; -webkit-font-smoothing: antialiased; position: relative; }
   .c { position: absolute; background-repeat: no-repeat; }
   .t { position: absolute; white-space: nowrap; line-height: 1; }
 </style></head><body>
 <script>
-// 캡처 조각: [원본, sx, sy, w, h, dx, dy]  (S = 링크 줄이 없어서 위로 당긴 양)
-const S = 58;
+// 캡처 조각: [원본, sx, sy, w, h, dx, dy]  (S = 링크 줄이 없어서 위로 당긴 양, U = 상태바를 지워서 위로 당긴 양)
+// 16:9 화면(2732×1537)으로 만든 뒤 1920×1080 으로 줄임
+const S = 58, U = 60, TW = 960, TH = 540;
 const P = [
-  ["mine", 0, 0, 2732, 150, 0, 0],                 // 상태바 · 뒤로/검색/더보기
+  ["mine", 0, 60, 2732, 90, 0, 60],                // 뒤로/검색/더보기 (아이패드 상태바는 뺌)
   ["mine", 20, 172, 345, 345, 20, 171],            // 프로필 사진
   ["mine", 370, 200, 1000, 80, 370, 180],          // 채널 이름
   ["mine", 370, 290, 800, 40, 370, 258],           // @핸들
@@ -22,27 +23,27 @@ const P = [
   ["go", 540, 595, 170, 62, 296, 595 - S],         // Playlists
   ["go", 810, 595, 130, 62, 566, 595 - S],         // Posts
   ["go", 20, 690, 480, 80, 20, 690 - S],           // Latest / Popular / Oldest
-  ["go", 1280, 1575, 60, 30, 1280, 1575 - S],      // … 더보기
-  ["go", 34, 1624, 22, 26, 34, 1624 - S],          // ▷ 아이콘
-  ["mine", 0, 1880, 2732, 168, 0, 1880],           // 아래 내비게이션
+  ["go", 1280, 1575, 60, 30, 32 + TW - 70, 743 + TH + 33],   // … 더보기 (썸네일 오른쪽 끝에 맞춤)
+  ["go", 34, 1624, 22, 26, 34, 743 + TH + 82],      // ▷ 아이콘
+  ["mine", 0, 1905, 2732, 90, 0, 1537 - 135 + U],  // 아래 내비게이션 (화면 맨 아래)
 ];
 for (const [f, sx, sy, w, h, dx, dy] of P) {
   const d = document.createElement("div"); d.className = "c";
   Object.assign(d.style, { left: dx + "px", top: dy + "px", width: w + "px", height: h + "px",
-    backgroundImage: `url(src/${f}.png)`, backgroundPosition: `${-sx}px ${-sy}px` });
+    backgroundImage: `url(src/${f}.png)`, backgroundPosition: `${-sx}px ${-sy}px`, transform: `translateY(${-U}px)` });
   document.body.appendChild(d);
 }
 </script>
 <!-- 구분선 -->
-<div style="position:absolute;left:0;top:605px;width:2732px;height:2px;background:#e5e5e5"></div>
-<div style="position:absolute;left:24px;top:601px;width:198px;height:4px;background:#333"></div>
+<div style="position:absolute;left:0;top:545px;width:2732px;height:2px;background:#e5e5e5"></div>
+<div style="position:absolute;left:24px;top:541px;width:198px;height:4px;background:#333"></div>
 <!-- 구독자 0명 · 영상 1개 -->
-<div class="t" style="left:385px;top:303px;font-size:23.8px;color:#606060">No subscribers<span style="font-size:18px;margin:0 12px;vertical-align:1px">•</span>1 video</div>
+<div class="t" style="left:385px;top:243px;font-size:23.8px;color:#606060">No subscribers<span style="font-size:18px;margin:0 12px;vertical-align:1px">•</span>1 video</div>
 <!-- 영상 카드 -->
-<div style="position:absolute;left:32px;top:743px;width:1318px;height:741px;border-radius:24px;overflow:hidden;background:#000">
+<div style="position:absolute;left:32px;top:683px;width:960px;height:540px;border-radius:24px;overflow:hidden;background:#000">
   <img src="src/thumb.png" style="width:100%;height:100%;object-fit:cover;display:block">
 </div>
-<div class="t" style="left:34px;top:1506px;font-family:P;font-size:31px;font-weight:520;color:#0f0f0f;letter-spacing:-0.005em">24시간 안에 인간임을 증명하기</div>
-<div class="t" style="left:58px;top:1565px;font-size:22px;color:#606060">0</div>
-<div class="t" style="left:94px;top:1565px;font-size:22px;color:#606060">1 minute ago</div>
+<div class="t" style="left:34px;top:1245px;font-family:P;font-size:31px;font-weight:520;color:#0f0f0f;letter-spacing:-0.005em">24시간 안에 인간임을 증명하기</div>
+<div class="t" style="left:58px;top:1304px;font-size:22px;color:#606060">0</div>
+<div class="t" style="left:94px;top:1304px;font-size:22px;color:#606060">1 minute ago</div>
 </body></html>
