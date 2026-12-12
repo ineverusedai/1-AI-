@@ -11,7 +11,7 @@
 <script>
 // 캡처 조각: [원본, sx, sy, w, h, dx, dy]  (S = 링크 줄이 없어서 위로 당긴 양, U = 상태바를 지워서 위로 당긴 양)
 // 16:9 화면(2732×1537)으로 만든 뒤 1920×1080 으로 줄임
-const S = 58, U = 60, TW = 960, TH = 540;
+const S = 58, U = 60, TW = 720, TH = 405;
 const P = [
   ["mine", 0, 60, 2732, 90, 0, 60],                // 뒤로/검색/더보기 (아이패드 상태바는 뺌)
   ["mine", 20, 172, 345, 345, 20, 171],            // 프로필 사진
@@ -40,10 +40,10 @@ for (const [f, sx, sy, w, h, dx, dy] of P) {
 <!-- 구독자 0명 · 영상 1개 -->
 <div class="t" style="left:385px;top:243px;font-size:23.8px;color:#606060">No subscribers<span style="font-size:18px;margin:0 12px;vertical-align:1px">•</span>1 video</div>
 <!-- 영상 카드 -->
-<div style="position:absolute;left:32px;top:683px;width:960px;height:540px;border-radius:24px;overflow:hidden;background:#000">
+<div style="position:absolute;left:32px;top:683px;width:720px;height:405px;border-radius:24px;overflow:hidden;background:#000">
   <img src="src/thumb.png" style="width:100%;height:100%;object-fit:cover;display:block">
 </div>
-<div class="t" style="left:34px;top:1245px;font-family:P;font-size:31px;font-weight:520;color:#0f0f0f;letter-spacing:-0.005em">24시간 안에 인간임을 증명하기</div>
-<div class="t" style="left:58px;top:1304px;font-size:22px;color:#606060">0</div>
-<div class="t" style="left:94px;top:1304px;font-size:22px;color:#606060">1 minute ago</div>
+<div class="t" style="left:34px;top:1110px;font-family:P;font-size:31px;font-weight:520;color:#0f0f0f;letter-spacing:-0.005em">24시간 안에 인간임을 증명하기</div>
+<div class="t" style="left:58px;top:1169px;font-size:22px;color:#606060">0</div>
+<div class="t" style="left:94px;top:1169px;font-size:22px;color:#606060">1 minute ago</div>
 </body></html>
